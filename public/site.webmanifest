@@ -1,0 +1,9 @@
+{
+  "name": "DataCare Smart Solutions",
+  "short_name": "DataCare",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0E2B4B",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

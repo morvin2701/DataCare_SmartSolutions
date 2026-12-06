@@ -1,0 +1,16 @@
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import '@fontsource-variable/inter'
+import './styles.css'
+import App from './App.jsx'
+
+const root = document.getElementById('root')
+const app = (
+  <StrictMode>
+    <App />
+  </StrictMode>
+)
+
+// The production build ships prerendered HTML; the dev server does not.
+if (root.hasChildNodes()) hydrateRoot(root, app)
+else createRoot(root).render(app)
