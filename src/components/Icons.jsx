@@ -299,17 +299,23 @@ export function SignalRings({ cx, cy, radii, width, height, className = '' }) {
   )
 }
 
+export function LogoMark({ className = 'logo-mark' }) {
+  return (
+    <svg className={className} viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" className="logo-tile" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path className="logo-letter" d="M13 20h8.500a12 12 0 0 1 0 24H13z" strokeWidth="5.500" />
+        <path className="logo-letter" d="M52 24.500a12 12 0 1 0 0 15" strokeWidth="5.500" />
+        <path d="M49.500 29.500a4.600 4.600 0 1 0 0 5" stroke="#98B7EC" strokeWidth="3" />
+      </g>
+    </svg>
+  )
+}
+
 export function Logo({ reversed = false }) {
   return (
     <span className={`logo ${reversed ? 'logo-reversed' : ''}`}>
-      <svg className="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="14" className="logo-tile" />
-        <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-          <path className="logo-letter" d="M13 20h8.500a12 12 0 0 1 0 24H13z" strokeWidth="5.500" />
-          <path className="logo-letter" d="M52 24.500a12 12 0 1 0 0 15" strokeWidth="5.500" />
-          <path d="M49.500 29.500a4.600 4.600 0 1 0 0 5" stroke="#98B7EC" strokeWidth="3" />
-        </g>
-      </svg>
+      <LogoMark />
       <span className="logo-text">
         <span className="logo-name">
           Data<span>Care</span>

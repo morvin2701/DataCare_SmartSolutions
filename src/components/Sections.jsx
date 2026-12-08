@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon, Logo, ProductArt } from './Icons.jsx'
+import { CardArc } from './CardArc.jsx'
 import { Reveal, SectionHead, useInView } from './Reveal.jsx'
 import { COMPARE, FAQS, INDUSTRIES, PILLARS, PRODUCTS, STEPS } from '../data.js'
 import { SITE } from '../config.js'
@@ -330,21 +331,12 @@ export function Solutions() {
           ))}
         </Reveal>
 
-        <div className="industry-grid">
-          {INDUSTRIES.map((x, i) => (
-            <Reveal key={x.title} as="article" className="industry" delay={i * 70}>
-              <span className="industry-index" aria-hidden="true">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="industry-icon">
-                <Icon name={x.icon} size={26} strokeWidth={1.5} />
-              </span>
-              <span className="industry-where">{x.where}</span>
-              <h3>{x.title}</h3>
-              <p>{x.text}</p>
-            </Reveal>
-          ))}
-        </div>
+        <Reveal delay={80}>
+          <CardArc
+            items={INDUSTRIES}
+            ribbon="Count. Find. Bill. · One tag per piece · From purchase entry to sale · Six use cases, one system"
+          />
+        </Reveal>
 
         <Reveal className="industry-cta" delay={120}>
           <a href="#contact" className="btn btn-primary">

@@ -42,9 +42,13 @@
     <link rel="apple-touch-icon" href="/favicon.svg" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('is-loading')
+    </script>
     <noscript>
       <style>
         .reveal { opacity: 1 !important; transform: none !important; }
+        .loader { display: none !important; }
       </style>
     </noscript>
   </head>

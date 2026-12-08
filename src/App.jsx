@@ -1,12 +1,15 @@
+import { Preloader } from './components/Preloader.jsx'
 import { Header } from './components/Header.jsx'
 import { Hero } from './components/Hero.jsx'
 import { About, Process, Products, Software, Solutions } from './components/Sections.jsx'
-import { StatsBand, Support, TagGuide, Ticker, Why } from './components/More.jsx'
+import { StatsBand, Support, TagGuide, Why } from './components/More.jsx'
+import { Ribbon } from './components/Ribbon.jsx'
 import { Contact } from './components/Contact.jsx'
 import { Footer } from './components/Footer.jsx'
 import { Toast } from './components/Toast.jsx'
 import { QuoteProvider } from './quote.jsx'
 import { useScrollProgress } from './hooks.js'
+import { useMotionLayer } from './motion.js'
 import { SITE } from './config.js'
 
 /* Structured data for Google: the business and its site. */
@@ -57,16 +60,17 @@ const structuredData = {
 
 export default function App() {
   useScrollProgress()
+  useMotionLayer()
   return (
     <QuoteProvider>
+      <Preloader />
       <a href="#products" className="skip-link">
         Skip to content
       </a>
-      <span className="scroll-progress" aria-hidden="true" />
       <Header />
       <main>
         <Hero />
-        <Ticker />
+        <Ribbon />
         <Products />
         <StatsBand />
         <Software />

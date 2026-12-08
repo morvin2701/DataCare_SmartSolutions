@@ -12,17 +12,13 @@ export const NAV = [
   { id: 'about', label: 'About' },
 ]
 
-export const TICKER = [
-  'UHF RFID tags for jewellery',
-  'Loop and butterfly labels',
-  'Print labels with weight and purity',
-  'Tray counting in seconds',
-  'Opening and closing tally',
-  'Missing-piece analysis',
-  'Faster billing at the counter',
-  `${SITE.erpName} jewellery ERP`,
-  'Multi-branch audit',
-  'Installed and supported from Ahmedabad',
+/* The ribbon that runs along the bottom of the page: label, then value. */
+export const RIBBON = [
+  ['Tags', 'Loop and butterfly labels printed with design, weight and purity'],
+  ['Counting', 'A full tray in seconds, the whole showroom in minutes'],
+  ['Software', `Counting application synced live with ${SITE.erpName} ERP`],
+  ['Billing', 'Place the piece on the counter and the bill fills itself'],
+  ['Support', 'Installed, trained and maintained from Ahmedabad'],
 ]
 
 /* Everything a visitor can add to their enquiry. */

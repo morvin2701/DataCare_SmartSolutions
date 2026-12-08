@@ -4,6 +4,18 @@ export function prefersReducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/* Runs cb once the preloader has lifted (at once when there is none).
+   Returns a function that cancels the wait. */
+export function whenReady(cb) {
+  if (typeof window === 'undefined') return () => {}
+  if (!document.documentElement.classList.contains('is-loading')) {
+    cb()
+    return () => {}
+  }
+  window.addEventListener('dc:ready', cb, { once: true })
+  return () => window.removeEventListener('dc:ready', cb)
+}
+
 /* Writes the pointer position as --rx/--ry (degrees) on the element, eased each frame. */
 export function useTilt({ max = 10, ease = 0.1 } = {}) {
   const ref = useRef(null)
@@ -96,8 +108,12 @@ export function useCountUp(target, start, { duration = 1600, delay = 0 } = {}) {
       setN(Math.round(target * (1 - Math.pow(1 - p, 3))))
       if (p < 1) raf = requestAnimationFrame(tick)
     }
-    const id = setTimeout(() => (raf = requestAnimationFrame(tick)), delay)
+    let id
+    const off = whenReady(() => {
+      id = setTimeout(() => (raf = requestAnimationFrame(tick)), delay)
+    })
     return () => {
+      off()
       clearTimeout(id)
       cancelAnimationFrame(raf)
     }

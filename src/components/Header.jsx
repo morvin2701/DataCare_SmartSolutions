@@ -1,20 +1,39 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon, Logo } from './Icons.jsx'
 import { NAV } from '../data.js'
 import { SITE, hasPhone, hasWhatsapp, whatsappLink } from '../config.js'
 import { useQuote } from '../quote.jsx'
 
 export function Header() {
-  const [scrolled, setScrolled] = useState(false)
+  const [compact, setCompact] = useState(false)
+  const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
+  const [pill, setPill] = useState(null)
+  const navRef = useRef(null)
+  const linksRef = useRef(null)
   const { items } = useQuote()
 
+  // Compact once scrolled; hide while scrolling down, return on the way up.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
-    onScroll()
+    let last = window.scrollY
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      setCompact(y > 40)
+      setHidden(y > last && y > 220)
+      last = y
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
   }, [])
 
   // Highlight the menu item for the section in view.
@@ -28,8 +47,31 @@ export function Header() {
       { rootMargin: '-40% 0px -55% 0px' },
     )
     sections.forEach((s) => io.observe(s))
-    return () => io.disconnect()
+    const top = document.getElementById('top')
+    let topIo
+    if (top) {
+      topIo = new IntersectionObserver(([e]) => e.isIntersecting && setActive(''), { rootMargin: '-30% 0px -60% 0px' })
+      topIo.observe(top)
+    }
+    return () => {
+      io.disconnect()
+      topIo?.disconnect()
+    }
   }, [])
+
+  // The solid pill slides under the active link.
+  useEffect(() => {
+    const links = linksRef.current
+    if (!links) return
+    const place = () => {
+      const a = links.querySelector('a.is-active')
+      if (!a) return setPill(null)
+      setPill({ x: a.offsetLeft, w: a.offsetWidth })
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [active])
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
@@ -41,30 +83,33 @@ export function Header() {
 
   const close = () => setOpen(false)
 
+  // A soft spotlight follows the cursor inside the bar.
+  const onMove = (e) => {
+    const el = navRef.current
+    if (!el) return
+    const b = el.getBoundingClientRect()
+    el.style.setProperty('--x', `${e.clientX - b.left}px`)
+    el.style.setProperty('--y', `${e.clientY - b.top}px`)
+  }
+
   return (
     <>
-      <div className="topbar">
-        <div className="container topbar-inner">
-          <a href={`mailto:${SITE.email}`}>
-            <Icon name="mail" size={14} /> {SITE.email}
-          </a>
-          <span>
-            <Icon name="pin" size={14} /> Bopal, Ahmedabad
-          </span>
-          <span className="topbar-right">
-            <a href="#process">Service and AMC</a>
-            <a href="#contact">Get in touch</a>
-          </span>
-        </div>
-      </div>
-
-      <header className={`header ${scrolled ? 'is-scrolled' : ''}`}>
-        <div className="container header-inner">
-          <a href="#top" className="header-logo" aria-label="DataCare Smart Solutions, home" onClick={close}>
+      <header
+        className={`nav ${compact ? 'is-compact' : ''} ${hidden && !open ? 'is-hidden' : ''} ${open ? 'is-open' : ''}`}
+        ref={navRef}
+        onPointerMove={onMove}
+      >
+        <div className="nav-inner">
+          <a href="#top" className="nav-logo" aria-label="DataCare Smart Solutions, home" onClick={close}>
             <Logo />
           </a>
 
-          <nav className="nav-desktop" aria-label="Main">
+          <nav className="nav-links" aria-label="Main" ref={linksRef}>
+            <span
+              className={`nav-pill ${pill ? 'is-on' : ''}`}
+              style={pill ? { transform: `translateX(${pill.x}px)`, width: pill.w } : undefined}
+              aria-hidden="true"
+            />
             {NAV.map((n) => (
               <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'is-active' : ''}>
                 {n.label}
@@ -72,10 +117,13 @@ export function Header() {
             ))}
           </nav>
 
-          <div className="header-actions">
-            <a href="#contact" className="btn btn-primary">
-              Request a quote
+          <div className="nav-actions">
+            <a href="#contact" className="btn btn-primary nav-cta">
+              Get a quote
               {items.length > 0 && <span className="badge">{items.length}</span>}
+              <span className="nav-cta-arrow">
+                <Icon name="arrow" size={14} strokeWidth={2.4} />
+              </span>
             </a>
             <button
               type="button"
@@ -89,6 +137,7 @@ export function Header() {
             </button>
           </div>
         </div>
+        <span className="nav-progress" aria-hidden="true" />
       </header>
 
       <div id="mobile-menu" className={`mobile-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>

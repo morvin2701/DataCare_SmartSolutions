@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icons.jsx";
 import { SITE } from "../config.js";
-import { prefersReducedMotion, useCountUp } from "../hooks.js";
+import { prefersReducedMotion, useCountUp, whenReady } from "../hooks.js";
+import { Words } from "./Reveal.jsx";
 
 const READS = [
   ["Ring R-1042", "Found"],
@@ -233,7 +234,10 @@ function useSceneMotion(panelRef, tiltRef, worldRef) {
       TRAYS[t].pieces.every((pc) => pc.x + PIECE_W / 2 <= rx - 8);
     let rx = SWEEP_FROM;
     let sweepRaf = 0;
-    let t0 = performance.now() + BUILD.reader;
+    let t0 = Infinity;
+    const offReady = whenReady(() => {
+      t0 = performance.now() + BUILD.reader;
+    });
     const CYCLE = 8200;
     const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
     const setLit = (pc, on) => {
@@ -274,6 +278,7 @@ function useSceneMotion(panelRef, tiltRef, worldRef) {
     };
     document.addEventListener("visibilitychange", onVis);
     const stopSweep = () => {
+      offReady();
       cancelAnimationFrame(sweepRaf);
       document.removeEventListener("visibilitychange", onVis);
     };
@@ -389,9 +394,11 @@ export function Hero() {
           <p className="eyebrow hero-in" style={{ "--d": "0ms" }}>
             RFID for jewellery · Ahmedabad, Gujarat
           </p>
-          <h1 id="hero-title" className="hero-in" style={{ "--d": "80ms" }}>
-            Count every piece in minutes,{" "}
-            <span className="accent">without touching a single one.</span>
+          <h1 id="hero-title" className="hero-title in">
+            <Words text="Count every piece in minutes," tail={0} />{' '}
+            <span className="accent">
+              <Words text="without touching a single one." tail={2} start={5} />
+            </span>
           </h1>
           <p className="lead hero-in" style={{ "--d": "180ms" }}>
             {SITE.name} supplies RFID tags, label printers and readers for

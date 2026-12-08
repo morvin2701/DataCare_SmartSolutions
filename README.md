@@ -23,11 +23,15 @@ All company details live in one file: [src/config.js](src/config.js).
 
 The site is written for the jewellery trade only for now; other industries will be added later. Page text, products, jewellery use cases, process steps, the "why DataCare" points, the tag selection guide, the support/AMC cards and FAQ answers are in [src/data.js](src/data.js).
 
-## Animation
+## Animation and layout
 
-- The hero is a CSS 3D scene ([src/components/Hero.jsx](src/components/Hero.jsx)): it tilts with the pointer and parallaxes with scroll via CSS variables set in `useHeroMotion`; no animation library is used.
-- Sections fade and lift into view with `Reveal` ([src/components/Reveal.jsx](src/components/Reveal.jsx)); counters, the range bars and the process line animate when scrolled into view.
-- Product cards tilt in 3D on hover (`useTilt` in [src/hooks.js](src/hooks.js)); a scroll progress bar sits at the top of the page.
+- **Preloader** ([src/components/Preloader.jsx](src/components/Preloader.jsx)): a drawing-sheet overlay with a percent counter, a line drawing of the counter and the breathing logo mark. It stays at least 2.4 s and at most 5 s, then the mark flies to the navbar logo and the sheet lifts. `index.html` adds `html.is-loading` before first paint; the hero's entrance and the reader sweep wait for the `dc:ready` event (`whenReady` in [src/hooks.js](src/hooks.js)). Skipped with reduced motion and with JavaScript off.
+- **Floating navbar** ([src/components/Header.jsx](src/components/Header.jsx)): a glass pill with a sliding active marker, a pointer spotlight, a scroll progress line along the bottom edge, and hide-on-scroll-down.
+- **Wave ribbon** ([src/components/Ribbon.jsx](src/components/Ribbon.jsx)): five short lines about the system run along a sine wave; fixed to the bottom on desktop, in flow under the hero on smaller screens. Text comes from `RIBBON` in [src/data.js](src/data.js).
+- **Hero** ([src/components/Hero.jsx](src/components/Hero.jsx)): a CSS 3D scene that builds itself on load (counter, trays, pieces, reader), tilts with the pointer, and on scroll zooms slightly while the copy, panel and live card move at different speeds.
+- **Use-case arc** ([src/components/CardArc.jsx](src/components/CardArc.jsx)): the six use cases sit on a curved ring that drifts on its own, pauses under the cursor and can be dragged or flicked. A curved text ribbon runs underneath.
+- **Motion layer** ([src/motion.js](src/motion.js) and `Words` in [src/components/Reveal.jsx](src/components/Reveal.jsx)): headings reveal word by word with a blue-to-gold tail, every section opens from a rounded inset as it enters, cards tip into view, and buttons fill from the pointer, lean towards it and throw gold sparks on click.
+- **Mobile rule**: below 768px every card grid (products, flow, process steps, why, support, pillars) becomes a horizontal swipe row with snap points.
 - Everything respects `prefers-reduced-motion`. Product illustrations are drawn in code (`ProductArt` in [src/components/Icons.jsx](src/components/Icons.jsx)); replace them with photos when you have them.
 
 ## SEO

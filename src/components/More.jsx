@@ -1,26 +1,8 @@
 import { Icon } from './Icons.jsx'
 import { Reveal, SectionHead, useInView } from './Reveal.jsx'
-import { STATS_BAND, SUPPORT, TAG_GUIDE, TICKER, WHY } from '../data.js'
+import { STATS_BAND, SUPPORT, TAG_GUIDE, WHY } from '../data.js'
 import { useCountUp } from '../hooks.js'
 import { useQuote } from '../quote.jsx'
-
-/* ---------- Capabilities ticker ---------- */
-
-export function Ticker() {
-  const items = [...TICKER, ...TICKER]
-  return (
-    <div className="ticker" aria-label="What we do">
-      <div className="ticker-track">
-        {items.map((t, i) => (
-          <span key={i} aria-hidden={i >= TICKER.length}>
-            <i className="ticker-dot" />
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
 
 /* ---------- Stats band ---------- */
 
