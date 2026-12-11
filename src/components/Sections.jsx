@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Icon, Logo, ProductArt } from './Icons.jsx'
+import { Icon, ProductArt } from './Icons.jsx'
 import { CardArc } from './CardArc.jsx'
 import { Reveal, SectionHead, useInView } from './Reveal.jsx'
 import { COMPARE, FAQS, INDUSTRIES, PILLARS, PRODUCTS, STEPS } from '../data.js'
@@ -29,12 +29,16 @@ function ProductCard({ p, index }) {
   const ref = useTilt({ max: 6 })
   return (
     <article className="product-card tilt" ref={ref}>
-      <div className="product-art">
+      <div className={`product-art ${p.img ? 'has-photo' : ''}`}>
         <span className="product-tag">{p.tag}</span>
         <span className="product-index" aria-hidden="true">
           0{index + 1}
         </span>
-        <ProductArt name={p.art} />
+        {p.img ? (
+          <img className="product-photo" src={p.img} alt={p.title} loading="lazy" />
+        ) : (
+          <ProductArt name={p.art} />
+        )}
       </div>
       <div className="product-body">
         <h3>{p.title}</h3>
@@ -62,8 +66,8 @@ export function Products() {
         <SectionHead
           id="products-title"
           eyebrow="What we supply"
-          title="Tags, printers and readers for jewellery"
-          text="Everything needed to tag every piece, print its label, and count trays in seconds. Pick what you need and send one enquiry."
+          title="Reader guns, tags and printers for jewellery"
+          text="Four products that tag every piece, print its label and count a full tray in seconds. Pick what you need and send one enquiry."
         >
           <a href="#contact" className="link-arrow">
             Request a quote <Icon name="arrow" size={16} />
@@ -396,13 +400,6 @@ const STATS = [
   { n: 'AMC', label: 'annual maintenance after go-live' },
 ]
 
-const GLANCE = [
-  { icon: 'pin', label: 'Based in', value: 'Bopal, Ahmedabad, Gujarat' },
-  { icon: 'ring', label: 'Built for', value: 'Jewellery showrooms and manufacturers' },
-  { icon: 'laptop', label: 'Software', value: `Counting application and ${SITE.erpName} ERP` },
-  { icon: 'shield', label: 'After go-live', value: 'Annual maintenance contracts and spares' },
-]
-
 export function About() {
   return (
     <section className="section section-tint" id="about" aria-labelledby="about-title">
@@ -428,33 +425,16 @@ export function About() {
         </div>
 
         <Reveal className="about-aside" from="right" delay={150}>
-          <div className="glance">
-            <div className="glance-head">
-              <Logo reversed />
-              <span className="glance-tag">At a glance</span>
-            </div>
-            <ul className="glance-list">
-              {GLANCE.map((g) => (
-                <li key={g.label}>
-                  <span className="glance-icon">
-                    <Icon name={g.icon} size={18} strokeWidth={1.7} />
-                  </span>
-                  <span>
-                    <small>{g.label}</small>
-                    {g.value}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <a className="glance-mail" href={`mailto:${SITE.email}`}>
-              <Icon name="mail" size={18} />
-              <span>
-                <small>Write to us</small>
-                {SITE.email}
-              </span>
-              <Icon name="arrow" size={16} className="glance-arrow" />
-            </a>
-          </div>
+          <figure className="about-photo">
+            <img
+              src="/assets/showroom.jpg"
+              alt="Jewellery showroom display with gold necklaces and rings on counter stands"
+              loading="lazy"
+            />
+            <figcaption>
+              <Icon name="pin" size={14} /> Bopal, Ahmedabad
+            </figcaption>
+          </figure>
           <dl className="stats">
             {STATS.map((s) => (
               <div key={s.label}>

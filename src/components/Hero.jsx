@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icons.jsx";
 import { SITE } from "../config.js";
-import { prefersReducedMotion, useCountUp, whenReady } from "../hooks.js";
+import { prefersReducedMotion, useCountUp } from "../hooks.js";
 import { Words } from "./Reveal.jsx";
 
 const READS = [
@@ -18,280 +18,14 @@ const HERO_STATS = [
   { n: 1, suffix: " tag", label: "per piece, with item-level history" },
 ];
 
-/* The world is drawn at a fixed size and scaled to fit its panel. */
-const WORLD = 530;
-
-/* A box standing on the floor: footprint w × d at (x, y), height h.
-   Faces are real planes, so the browser sorts them in depth. */
-function Box({
-  x,
-  y,
-  z = 0,
-  w,
-  d,
-  h,
-  className = "",
-  delay,
-  children,
-  ...rest
-}) {
-  const s = (v) => `${v}px`;
-  return (
-    <div
-      className={`box ${className}`}
-      style={{
-        left: s(x),
-        top: s(y),
-        width: s(w),
-        height: s(d),
-        transform: z ? `translateZ(${z}px)` : undefined,
-        "--bd": delay == null ? undefined : `${delay}ms`,
-      }}
-      {...rest}
-    >
-      <i
-        className="f f-top"
-        style={{ width: s(w), height: s(d), transform: `translateZ(${h}px)` }}
-      />
-      <i
-        className="f f-front"
-        style={{
-          width: s(w),
-          height: s(h),
-          top: s(d - h),
-          transform: "rotateX(-90deg)",
-        }}
-      />
-      <i
-        className="f f-back"
-        style={{
-          width: s(w),
-          height: s(h),
-          top: s(-h),
-          transform: "rotateX(-90deg)",
-        }}
-      />
-      <i
-        className="f f-right"
-        style={{
-          width: s(h),
-          height: s(d),
-          left: s(w - h),
-          transform: "rotateY(90deg)",
-        }}
-      />
-      <i
-        className="f f-left"
-        style={{
-          width: s(h),
-          height: s(d),
-          left: s(-h),
-          transform: "rotateY(90deg)",
-        }}
-      />
-      {children}
-    </div>
-  );
-}
-
-/* Layout of the counter: three velvet trays, each with a 3 x 4 grid of pieces. */
-const TRAYS = [95, 245, 395].map((x, t) => ({
-  id: t,
-  x,
-  label: ["Tray 1 · Rings", "Tray 2 · Chains", "Tray 3 · Bangles"][t],
-  pieces: Array.from({ length: 12 }, (_, i) => ({
-    x: x + 16 + (i % 3) * 36,
-    y: 222 + Math.floor(i / 3) * 38,
-  })),
-}));
-
-const PIECE_W = 22;
-const SWEEP_FROM = 60;
-const SWEEP_TO = 540;
-
-/* Build-in timing (ms): the counter rises, trays drop in, pieces pop in a wave. */
-const BUILD = {
-  counter: 200,
-  tray: (t) => 520 + t * 220,
-  piece: (t, i) => 900 + t * 220 + i * 32,
-  reader: 2100,
-};
-
-function Tray({ tray }) {
-  return (
-    <>
-      <Box
-        x={tray.x}
-        y={205}
-        z={36}
-        w={130}
-        d={170}
-        h={10}
-        className="box-tray"
-        delay={BUILD.tray(tray.id)}
-      >
-        <i className="tray-velvet" />
-      </Box>
-      {tray.pieces.map((pc, i) => (
-        <Box
-          key={i}
-          x={pc.x}
-          y={pc.y}
-          z={46}
-          w={PIECE_W}
-          d={PIECE_W}
-          h={9}
-          className="box-piece"
-          delay={BUILD.piece(tray.id, i)}
-          data-x={pc.x + PIECE_W / 2}
-        >
-          <i className="piece-stone" />
-        </Box>
-      ))}
-      <span
-        className="tray-pill"
-        data-tray={tray.id}
-        style={{ left: tray.x + 65, top: 290 }}
-      >
-        <Icon name="check" size={10} /> 12 / 12 · {tray.label.split(" · ")[1]}
-      </span>
-    </>
-  );
-}
-
-function Scene() {
-  return (
-    <div className="world">
-      <div className="floor" />
-
-      {/* Glass counter */}
-      <Box
-        x={60}
-        y={176}
-        w={480}
-        d={228}
-        h={36}
-        className="box-counter"
-        delay={BUILD.counter}
-      />
-
-      {TRAYS.map((t) => (
-        <Tray key={t.id} tray={t} />
-      ))}
-
-      {/* Handheld reader sweeping across the trays. */}
-      <div className="reader">
-        <i className="reader-glow" />
-        <i className="reader-curtain" />
-        <Box
-          x={-22}
-          y={-16}
-          z={98}
-          w={44}
-          d={32}
-          h={14}
-          className="box-reader-head"
-        >
-          <i className="reader-led" />
-        </Box>
-        <Box
-          x={-9}
-          y={14}
-          z={98}
-          w={18}
-          d={26}
-          h={12}
-          className="box-reader-grip"
-        />
-      </div>
-    </div>
-  );
-}
-
-function useSceneMotion(panelRef, tiltRef, worldRef) {
+/* A gentle parallax tilt of the hero photo as the pointer moves across it. */
+function useSceneMotion(panelRef, tiltRef) {
   useEffect(() => {
     const panel = panelRef.current;
     const tilt = tiltRef.current;
-    const world = worldRef.current;
-    if (!panel || !tilt || !world) return;
-
-    // Fit the fixed-size world to the panel.
-    const fit = () =>
-      world.style.setProperty("--s", (panel.clientWidth / WORLD).toFixed(3));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(panel);
-
-    // The reader sweeps left to right; each piece lights up as it passes.
-    const reader = world.querySelector(".reader");
-    const pieces = [...world.querySelectorAll(".box-piece")].map((el) => ({
-      el,
-      x: Number(el.dataset.x),
-      lit: false,
-    }));
-    const pills = [...world.querySelectorAll(".tray-pill")];
-    const trayDone = (t) =>
-      TRAYS[t].pieces.every((pc) => pc.x + PIECE_W / 2 <= rx - 8);
-    let rx = SWEEP_FROM;
-    let sweepRaf = 0;
-    let t0 = Infinity;
-    const offReady = whenReady(() => {
-      t0 = performance.now() + BUILD.reader;
-    });
-    const CYCLE = 8200;
-    const ease = (u) => (u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2);
-    const setLit = (pc, on) => {
-      if (pc.lit === on) return;
-      pc.lit = on;
-      pc.el.style.setProperty("--g", on ? "1" : "0");
-    };
-    const sweepFrame = (now) => {
-      sweepRaf = requestAnimationFrame(sweepFrame);
-      if (now < t0) return;
-      const u = ((now - t0) % CYCLE) / CYCLE;
-      let x;
-      if (u < 0.58) x = SWEEP_FROM + (SWEEP_TO - SWEEP_FROM) * ease(u / 0.58);
-      else if (u < 0.86) x = SWEEP_TO;
-      else x = SWEEP_FROM - 60;
-      rx = x;
-      reader.style.transform = `translateX(${x.toFixed(1)}px)`;
-      reader.style.opacity = u >= 0.86 ? "0" : "1";
-      pieces.forEach((pc) => setLit(pc, pc.x <= rx - 8));
-      pills.forEach((pill, t) =>
-        pill.classList.toggle("is-done", u < 0.86 && trayDone(t)),
-      );
-    };
-    if (prefersReducedMotion()) {
-      reader.style.transform = `translateX(${SWEEP_TO}px)`;
-      reader.style.opacity = "1";
-      pieces.forEach((pc) => setLit(pc, true));
-      pills.forEach((pill) => pill.classList.add("is-done"));
-    } else {
-      sweepRaf = requestAnimationFrame(sweepFrame);
-    }
-    const onVis = () => {
-      if (document.hidden) cancelAnimationFrame(sweepRaf);
-      else if (!prefersReducedMotion()) {
-        t0 = performance.now();
-        sweepRaf = requestAnimationFrame(sweepFrame);
-      }
-    };
-    document.addEventListener("visibilitychange", onVis);
-    const stopSweep = () => {
-      offReady();
-      cancelAnimationFrame(sweepRaf);
-      document.removeEventListener("visibilitychange", onVis);
-    };
-
-    if (
-      prefersReducedMotion() ||
-      !window.matchMedia("(hover: hover)").matches
-    ) {
-      return () => {
-        ro.disconnect();
-        stopSweep();
-      };
-    }
+    if (!panel || !tilt) return;
+    if (prefersReducedMotion() || !window.matchMedia("(hover: hover)").matches)
+      return;
 
     let target = { x: 0, y: 0 };
     let current = { x: 0, y: 0 };
@@ -315,7 +49,7 @@ function useSceneMotion(panelRef, tiltRef, worldRef) {
       const b = panel.getBoundingClientRect();
       const px = (e.clientX - b.left) / b.width - 0.5;
       const py = (e.clientY - b.top) / b.height - 0.5;
-      target = { x: -py * 7, y: px * 9 };
+      target = { x: -py * 4, y: px * 5 };
       schedule();
     };
     const onLeave = () => {
@@ -325,13 +59,11 @@ function useSceneMotion(panelRef, tiltRef, worldRef) {
     panel.addEventListener("pointermove", onMove);
     panel.addEventListener("pointerleave", onLeave);
     return () => {
-      ro.disconnect();
-      stopSweep();
       panel.removeEventListener("pointermove", onMove);
       panel.removeEventListener("pointerleave", onLeave);
       cancelAnimationFrame(raf);
     };
-  }, [panelRef, tiltRef, worldRef]);
+  }, [panelRef, tiltRef]);
 }
 
 /* Scroll through the hero: --py drives the parallax layers, --hp (0 to 1) the camera. */
@@ -366,12 +98,11 @@ export function Hero() {
   const sectionRef = useRef(null);
   const panelRef = useRef(null);
   const tiltRef = useRef(null);
-  const worldRef = useRef(null);
   const [mounted, setMounted] = useState(false);
   const [row, setRow] = useState(0);
   const count = useCountUp(48, mounted, { delay: 1100 });
 
-  useSceneMotion(panelRef, tiltRef, worldRef);
+  useSceneMotion(panelRef, tiltRef);
   useHeroParallax(sectionRef);
 
   useEffect(() => {
@@ -437,12 +168,58 @@ export function Hero() {
         </div>
 
         <div className="hero-visual hero-in" style={{ "--d": "240ms" }}>
-          <div className="panel" ref={panelRef}>
+          <div className="panel panel-photo-frame" ref={panelRef}>
             <div className="panel-glow" aria-hidden="true" />
-            <div className="scene-tilt" ref={tiltRef} aria-hidden="true">
-              <div className="world-scale" ref={worldRef}>
-                <Scene />
-              </div>
+            <div className="scene-tilt" ref={tiltRef}>
+              <img
+                className="panel-photo"
+                src="/assets/store-display.jpg"
+                alt="Fine jewellery laid out across display trays in a showroom counter"
+                width="1600"
+                height="2400"
+                fetchPriority="high"
+              />
+            </div>
+            <div className="panel-hud" aria-hidden="true">
+              <span className="hud-grid" />
+              <span className="hud-beam" />
+              <span className="hud-corner hud-tl" />
+              <span className="hud-corner hud-tr" />
+              <span className="hud-corner hud-bl" />
+              <span className="hud-corner hud-br" />
+              <span className="hud-marker hud-m1" style={{ left: "33%", top: "43%" }}>
+                <i className="hud-ping" />
+                <b className="hud-label">
+                  <svg viewBox="0 0 24 24" className="hud-ok" aria-hidden="true">
+                    <path d="M5 12l4 4 10-10" />
+                  </svg>
+                  Chain&nbsp;C-0388
+                </b>
+              </span>
+              <span className="hud-marker hud-m2" style={{ left: "57%", top: "63%" }}>
+                <i className="hud-ping" />
+                <b className="hud-label">
+                  <svg viewBox="0 0 24 24" className="hud-ok" aria-hidden="true">
+                    <path d="M5 12l4 4 10-10" />
+                  </svg>
+                  Bangle&nbsp;B-0217
+                </b>
+              </span>
+              <span className="hud-marker hud-m3" style={{ left: "83%", top: "34%" }}>
+                <i className="hud-ping" />
+                <b className="hud-label">
+                  <svg viewBox="0 0 24 24" className="hud-ok" aria-hidden="true">
+                    <path d="M5 12l4 4 10-10" />
+                  </svg>
+                  Ring&nbsp;R-1042
+                </b>
+              </span>
+              <span className="hud-readout">
+                <i className="hud-radar" />
+                <span className="hud-readout-txt">
+                  Scanning tray<span className="hud-dots"><i /><i /><i /></span>
+                </span>
+              </span>
             </div>
             <span className="panel-chip panel-chip-tl">
               UHF RFID · 865 to 867 MHz

@@ -4608,3 +4608,357 @@ main > section:not(.hero) {
     clip-path: none;
   }
 }
+
+/* ============================================================
+   Photography layer — real imagery across the page
+   ============================================================ */
+
+/* --- Hero panel photo --- */
+.panel-photo-frame {
+  background: var(--navy-deep);
+}
+.panel-photo-frame .scene-tilt {
+  perspective: 1200px;
+  z-index: 0;
+}
+.panel-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg));
+  transform-origin: 50% 45%;
+  transition: transform 0.15s linear;
+}
+.panel-photo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(8, 22, 43, 0.55) 0%, transparent 26%, transparent 52%, rgba(6, 18, 37, 0.86) 100%),
+    radial-gradient(130% 90% at 50% -10%, transparent 48%, rgba(6, 18, 37, 0.55));
+}
+/* ---- RFID detection HUD over the hero photo ---- */
+.panel-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+  font-family: inherit;
+}
+
+/* faint technical grid, masked to the centre */
+.hud-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(150, 190, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(150, 190, 255, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 42%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(120% 90% at 50% 42%, #000 55%, transparent 100%);
+}
+
+/* vertical scanner beam sweeping left to right */
+.hud-beam {
+  position: absolute;
+  top: -4%;
+  bottom: -4%;
+  left: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(198, 221, 255, 0.95) 20%, rgba(198, 221, 255, 0.95) 80%, transparent);
+  box-shadow:
+    0 0 10px 2px rgba(126, 178, 255, 0.85),
+    0 0 46px 14px rgba(70, 135, 230, 0.4);
+  opacity: 0;
+  animation: hudBeam 5.6s cubic-bezier(0.45, 0, 0.2, 1) infinite;
+}
+@keyframes hudBeam {
+  0%, 8%    { left: -2%; opacity: 0; }
+  13%       { opacity: 1; }
+  48%       { left: 101%; opacity: 1; }
+  54%, 100% { left: 101%; opacity: 0; }
+}
+
+/* corner reticle brackets */
+.hud-corner {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2px solid rgba(175, 208, 255, 0.55);
+  opacity: 0;
+  animation: hudCorner 5.6s ease infinite;
+}
+.hud-tl { top: 14px; left: 14px; border-right: 0; border-bottom: 0; border-radius: 7px 0 0 0; }
+.hud-tr { top: 14px; right: 14px; border-left: 0; border-bottom: 0; border-radius: 0 7px 0 0; }
+.hud-bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-radius: 0 0 0 7px; }
+.hud-br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-radius: 0 0 7px 0; }
+@keyframes hudCorner {
+  0%, 6%    { opacity: 0; }
+  12%, 90%  { opacity: 0.85; }
+  97%, 100% { opacity: 0; }
+}
+
+/* detection markers that light up as the beam passes each piece */
+.hud-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+.hud-m1 { animation: hudM1 5.6s ease infinite; }
+.hud-m2 { animation: hudM2 5.6s ease infinite; }
+.hud-m3 { animation: hudM3 5.6s ease infinite; }
+@keyframes hudM1 {
+  0%, 20%   { opacity: 0; }
+  21%       { opacity: 1; }
+  88%       { opacity: 1; }
+  93%, 100% { opacity: 0; }
+}
+@keyframes hudM2 {
+  0%, 29%   { opacity: 0; }
+  30%       { opacity: 1; }
+  88%       { opacity: 1; }
+  93%, 100% { opacity: 0; }
+}
+@keyframes hudM3 {
+  0%, 39%   { opacity: 0; }
+  40%       { opacity: 1; }
+  88%       { opacity: 1; }
+  93%, 100% { opacity: 0; }
+}
+
+.hud-ping {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 13px;
+  height: 13px;
+  margin: -6.5px 0 0 -6.5px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55);
+  animation: hudPing 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes hudPing {
+  0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.5); }
+  70%, 100% { box-shadow: 0 0 0 14px rgba(74, 222, 128, 0); }
+}
+
+.hud-label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(10, 22, 40, 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(150, 190, 255, 0.32);
+  color: #eaf1ff;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.hud-m3 .hud-label { left: auto; right: 16px; }
+.hud-ok {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* scanning readout pill, bottom-left */
+.hud-readout {
+  position: absolute;
+  left: 1rem;
+  bottom: 1.15rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(10, 22, 40, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(150, 190, 255, 0.28);
+  color: #dce8ff;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.hud-radar {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, rgba(126, 178, 255, 0), rgba(126, 178, 255, 0.95));
+  animation: hudSpin 1.4s linear infinite;
+}
+@keyframes hudSpin { to { transform: rotate(360deg); } }
+.hud-readout-txt { display: inline-flex; align-items: center; }
+.hud-dots { display: inline-flex; margin-left: 2px; }
+.hud-dots i {
+  width: 3px;
+  height: 3px;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+  animation: hudDots 1.2s ease infinite;
+}
+.hud-dots i:nth-child(2) { animation-delay: 0.2s; }
+.hud-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes hudDots { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-beam, .hud-radar, .hud-dots i { animation: none; }
+  .hud-marker { opacity: 1; animation: none; }
+  .hud-corner { opacity: 0.75; animation: none; }
+  .hud-ping { animation: none; }
+  .panel-photo { transform: scale(1.04); }
+}
+
+/* --- Product card photos --- */
+.product-art.has-photo {
+  padding: 0;
+  aspect-ratio: 16 / 11;
+  background: var(--navy-deep);
+}
+.product-card:hover .product-art.has-photo {
+  background: var(--navy-deep);
+}
+.product-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+.product-card:hover .product-photo {
+  transform: scale(1.05);
+}
+.product-art.has-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(8, 22, 43, 0.4) 0%, transparent 32%, transparent 68%, rgba(8, 22, 43, 0.3) 100%);
+}
+.product-art.has-photo::after { display: none; }
+.product-art.has-photo .product-tag,
+.product-art.has-photo .product-index { z-index: 2; }
+.product-art.has-photo .product-index {
+  color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+}
+
+/* --- Use-case arc card photos --- */
+.arc-card { overflow: hidden; }
+.arc-photo {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 170px;
+  z-index: 0;
+}
+.arc-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.arc-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 26, 48, 0.2) 0%, rgba(13, 34, 62, 0.4) 55%, var(--navy) 100%);
+}
+.arc-card > :not(.arc-photo) { position: relative; z-index: 1; }
+.arc-card .arc-icon { margin-top: 100px; }
+
+@media (max-width: 767px) {
+  .arc-photo { height: 140px; }
+  .arc-card .arc-icon { margin-top: 74px; }
+}
+
+/* --- Tag guide photo thumbnails --- */
+.tag-thumb.has-photo {
+  padding: 0;
+  overflow: hidden;
+  background: var(--navy-deep);
+}
+.tag-thumb.has-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s var(--ease);
+}
+.tag-row:hover .tag-thumb.has-photo img { transform: scale(1.1); }
+
+/* --- About section photo --- */
+.about-photo {
+  position: relative;
+  margin: 0 0 1.5rem;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--line);
+}
+.about-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.about-photo figcaption {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(8, 22, 43, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* --- Tag guide soft/hard family badge --- */
+.tag-name .tag-family {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+.tag-family-soft {
+  background: rgba(29, 95, 208, 0.12);
+  color: var(--blue);
+}
+.tag-family-hard {
+  background: rgba(180, 120, 20, 0.14);
+  color: #9a6a12;
+}

@@ -23,95 +23,96 @@ export const RIBBON = [
 
 /* Everything a visitor can add to their enquiry. */
 export const QUOTE_ITEMS = [
-  { id: 'tags', label: 'Jewellery RFID tags' },
-  { id: 'printer', label: 'RFID label printer' },
-  { id: 'handheld', label: 'Handheld reader' },
-  { id: 'fixed', label: 'Counter and tray reader' },
+  { id: 'reader', label: 'RFID reader gun' },
+  { id: 'hardtag', label: 'Reusable hard tags' },
+  { id: 'softtag', label: 'Soft tags' },
+  { id: 'printer', label: 'Tag printer' },
   { id: 'app', label: 'Mobile application' },
-  { id: 'erp', label: 'ERP integration' },
 ]
 
+/* The four products DataCare Smart Solutions supplies for jewellery. */
 export const PRODUCTS = [
   {
-    id: 'tags',
+    id: 'reader',
+    art: 'handheld',
+    img: '/assets/reader-gun.jpg',
+    tag: 'Reader gun',
+    title: 'RFID reader gun',
+    text: 'A handheld UHF reader gun that sweeps a full tray in seconds and finds a single piece anywhere on the floor.',
+    facts: ['Counts a whole tray without touching a piece', 'Runs our jewellery counting app'],
+  },
+  {
+    id: 'hardtag',
     art: 'tag',
-    tag: 'Tags',
-    title: 'Jewellery RFID tags',
-    text: 'Small loop and butterfly labels for rings, chains, bangles and earrings, printed with your item details.',
-    facts: ['Loop, butterfly and box tags', 'Print design, weight and purity on the label'],
+    img: '/assets/tags.jpg',
+    tag: 'Hard tag',
+    title: 'Reusable hard tag',
+    text: 'A rugged, reusable UHF tag for bulk packets, karigar job-work and vault bags. Tied on, read at long range, and reassigned on return.',
+    facts: ['Reused across thousands of reads', 'Long read range for packets and bags'],
+  },
+  {
+    id: 'softtag',
+    art: 'tag',
+    img: '/assets/softtag.jpg',
+    tag: 'Soft tag',
+    title: 'Soft tag',
+    text: 'Small printed loop and butterfly labels for rings, chains, bangles and earrings, carrying design, weight and purity.',
+    facts: ['Loop, butterfly and box formats', 'Printed with item details, removed at billing'],
   },
   {
     id: 'printer',
     art: 'printer',
-    tag: 'Printers',
-    title: 'RFID label printers',
-    text: 'Desktop printers that print and encode each jewellery label in one pass at the tagging desk.',
-    facts: ['2-inch models for small labels', '300 dpi for fine text and barcodes'],
-  },
-  {
-    id: 'handheld',
-    art: 'handheld',
-    tag: 'Handhelds',
-    title: 'Handheld readers',
-    text: 'Android handhelds that count a full tray in one sweep and find a single piece on the floor.',
-    facts: ['Reads a tray without touching a piece', 'Runs our counting application'],
-  },
-  {
-    id: 'fixed',
-    art: 'fixed',
-    tag: 'Counter readers',
-    title: 'Counter and tray readers',
-    text: 'Fixed readers and antennas for billing counters, showcases and the vault, reading automatically.',
-    facts: ['Bills the piece placed on the counter', 'Showcase and tray antennas'],
+    img: '/assets/printer.jpg',
+    tag: 'Printer',
+    title: 'Tag printer',
+    text: 'A desktop printer that prints and encodes each jewellery tag in one pass at the tagging desk.',
+    facts: ['Prints and encodes in one pass', 'Fine text and barcodes on small labels'],
   },
 ]
 
 export const INDUSTRIES = [
   {
     icon: 'clipboard',
+    img: '/assets/showroom.jpg',
     where: 'Showroom floor',
     title: 'Showroom stock count',
     text: 'Count the whole floor in minutes, daily, without closing the shop or handling a piece.',
   },
   {
     icon: 'ring',
+    img: '/assets/store-display.jpg',
     where: 'Every tray, twice a day',
     title: 'Opening and closing tally',
     text: 'Sweep every tray at open and close so a missing piece is caught the same day.',
   },
   {
     icon: 'search',
+    img: '/assets/rings-white.jpg',
     where: 'Back office',
     title: 'Missing-piece analysis',
     text: 'See which pieces are missing, from which tray, since when, and who checked last.',
   },
   {
     icon: 'target',
+    img: '/assets/checkout.jpg',
     where: 'Billing counter',
     title: 'Faster billing',
     text: 'Place the piece on the counter and the bill fills itself from the tag.',
   },
   {
     icon: 'boxes',
+    img: '/assets/giftbox.jpg',
     where: 'Vault and karigar',
     title: 'Vault and job-work',
     text: 'Track packets sent to karigars and bulk stock in the vault by weight and count.',
   },
   {
     icon: 'users',
+    img: '/assets/bangles.jpg',
     where: 'Head office',
     title: 'Multi-branch audit',
     text: 'Several staff scan at once and results merge into one audit across branches.',
   },
-]
-
-export const TRACK_OPTIONS = [
-  'Showroom stock',
-  'Trays and showcases',
-  'Vault and bulk stock',
-  'Job-work with karigars',
-  'Multiple branches',
-  'Something else',
 ]
 
 export const STEPS = [
@@ -163,12 +164,12 @@ export const PILLARS = [
   {
     icon: 'printer',
     title: 'Hardware',
-    text: 'RFID label printers, handheld readers, counter and tray readers, antennas and accessories.',
+    text: 'RFID reader guns, tag printers and the accessories that keep a jewellery counter running.',
   },
   {
     icon: 'ring',
     title: 'Jewellery tags',
-    text: 'Loop, butterfly and box labels chosen for rings, chains, bangles, sets and bulk packets.',
+    text: 'Soft printed labels and reusable hard tags for rings, chains, bangles, sets and bulk packets.',
   },
   {
     icon: 'laptop',
@@ -220,6 +221,8 @@ export const WHY = [
 export const TAG_GUIDE = [
   {
     kind: 'loop',
+    img: '/assets/rings-white.jpg',
+    family: 'Soft',
     band: 'UHF',
     name: 'Loop label',
     best: ['Rings', 'Earrings', 'Pendants', 'Small pieces'],
@@ -228,6 +231,8 @@ export const TAG_GUIDE = [
   },
   {
     kind: 'butterfly',
+    img: '/assets/necklace.jpg',
+    family: 'Soft',
     band: 'UHF',
     name: 'Butterfly label',
     best: ['Chains', 'Necklaces', 'Bangles', 'Bracelets'],
@@ -236,6 +241,8 @@ export const TAG_GUIDE = [
   },
   {
     kind: 'flat',
+    img: '/assets/giftbox.jpg',
+    family: 'Soft',
     band: 'UHF',
     name: 'Box and tray tag',
     best: ['Sets', 'Gift boxes', 'Display trays'],
@@ -244,6 +251,8 @@ export const TAG_GUIDE = [
   },
   {
     kind: 'metal',
+    img: '/assets/bangles.jpg',
+    family: 'Hard',
     band: 'UHF',
     name: 'On-metal mini tag',
     best: ['Heavy bangles', 'Watches', 'Silver articles'],
@@ -252,6 +261,8 @@ export const TAG_GUIDE = [
   },
   {
     kind: 'hard',
+    img: '/assets/tags.jpg',
+    family: 'Hard',
     band: 'UHF',
     name: 'Hard tag',
     best: ['Bulk packets', 'Karigar job-work', 'Vault bags'],
@@ -260,6 +271,8 @@ export const TAG_GUIDE = [
   },
   {
     kind: 'nfc',
+    img: '/assets/hero-rings.jpg',
+    family: 'Soft',
     band: 'HF',
     name: 'HF and NFC tag',
     best: ['Certificates', 'Tap-to-verify labels'],

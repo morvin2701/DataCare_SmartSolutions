@@ -155,6 +155,11 @@ export function CardArc({ items, ribbon }) {
               style={{ transform: st.transform, opacity: st.opacity, pointerEvents: st.pointerEvents, zIndex: st.zIndex }}
               aria-hidden={st.opacity === 0 || undefined}
             >
+              {x.img && (
+                <span className="arc-photo" aria-hidden="true">
+                  <img src={x.img} alt="" loading="lazy" draggable="false" />
+                </span>
+              )}
               <span className="arc-index">{String(i + 1).padStart(2, '0')}</span>
               <span className="arc-icon">
                 <Icon name={x.icon} size={30} strokeWidth={1.4} />

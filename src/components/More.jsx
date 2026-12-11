@@ -137,21 +137,21 @@ function TagArt({ kind }) {
 
 export function TagGuide() {
   const { has, toggle, add } = useQuote()
-  const added = has('tags')
+  const added = has('softtag')
   return (
     <section className="section section-tint" id="tags" aria-labelledby="tags-title">
       <div className="container">
         <SectionHead
           id="tags-title"
           eyebrow="Tag selection guide"
-          title="The right tag for every kind of piece"
-          text="A label that suits a ring is wrong for a heavy bangle or a karigar packet. Read ranges below are typical; we confirm them on your own pieces at the showroom survey."
+          title="Soft and hard tags for every kind of piece"
+          text="We supply both soft printed labels and reusable hard tags. A label that suits a ring is wrong for a heavy bangle or a karigar packet; read ranges below are typical, confirmed on your own pieces at the showroom survey."
         >
           <button
             type="button"
             className={`btn ${added ? 'btn-added' : 'btn-outline'}`}
             aria-pressed={added}
-            onClick={() => (added ? toggle('tags') : add('tags'))}
+            onClick={() => (added ? toggle('softtag') : add('softtag'))}
           >
             <Icon name={added ? 'check' : 'plus'} size={16} />
             {added ? 'Tags added to quote' : 'Add tags to quote'}
@@ -170,11 +170,20 @@ export function TagGuide() {
           {TAG_GUIDE.map((t, i) => (
             <div className="tag-row" role="row" key={t.name} style={{ '--i': i }}>
               <span role="cell" className="tag-name">
-                <span className="tag-thumb">
-                  <TagArt kind={t.kind} />
+                <span className={`tag-thumb ${t.img ? 'has-photo' : ''}`}>
+                  {t.img ? (
+                    <img src={t.img} alt={t.name} loading="lazy" />
+                  ) : (
+                    <TagArt kind={t.kind} />
+                  )}
                 </span>
                 <span>
-                  <strong>{t.name}</strong>
+                  <strong>
+                    {t.name}
+                    {t.family && (
+                      <em className={`tag-family tag-family-${t.family.toLowerCase()}`}>{t.family}</em>
+                    )}
+                  </strong>
                   <small>{BAND_LABEL[t.band]}</small>
                 </span>
               </span>

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Icon } from './Icons.jsx'
 import { Reveal, SectionHead } from './Reveal.jsx'
-import { QUOTE_ITEMS, TRACK_OPTIONS } from '../data.js'
+import { QUOTE_ITEMS } from '../data.js'
 import { SITE, hasPhone, hasWhatsapp, whatsappLink } from '../config.js'
 import { useQuote } from '../quote.jsx'
 
@@ -16,11 +16,9 @@ function Field({ label, children }) {
 
 export function Contact() {
   const { items, toggle } = useQuote()
-  const [track, setTrack] = useState([])
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
-  const toggleTrack = (t) => setTrack((l) => (l.includes(t) ? l.filter((x) => x !== t) : [...l, t]))
 
   const summary = (f) =>
     [
@@ -28,7 +26,6 @@ export function Contact() {
       `Company: ${f.get('company') || '-'}`,
       `Phone: ${f.get('phone')}`,
       `Email: ${f.get('email') || '-'}`,
-      `Wants to track: ${track.join(', ') || '-'}`,
       `Products: ${items.map((id) => QUOTE_ITEMS.find((q) => q.id === id)?.label).join(', ') || '-'}`,
       `Notes: ${f.get('notes') || '-'}`,
     ].join('\n')
@@ -57,7 +54,6 @@ export function Contact() {
           company: f.get('company'),
           phone: f.get('phone'),
           email: f.get('email'),
-          track,
           products: items,
           notes: f.get('notes'),
           message: summary(f),
@@ -100,18 +96,6 @@ export function Contact() {
                 <input name="email" type="email" autoComplete="email" placeholder="name@company.com" />
               </Field>
             </div>
-
-            <fieldset className="chips-group">
-              <legend>What do you want to count?</legend>
-              <div className="chips">
-                {TRACK_OPTIONS.map((t) => (
-                  <label key={t} className={`chip ${track.includes(t) ? 'is-on' : ''}`}>
-                    <input type="checkbox" checked={track.includes(t)} onChange={() => toggleTrack(t)} />
-                    {t}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
 
             <fieldset className="chips-group">
               <legend>Products you need</legend>
