@@ -5,9 +5,9 @@ import { QUOTE_ITEMS } from '../data.js'
 import { SITE, hasPhone, hasWhatsapp, whatsappLink } from '../config.js'
 import { useQuote } from '../quote.jsx'
 
-function Field({ label, children }) {
+function Field({ label, className = '', children }) {
   return (
-    <label className="field">
+    <label className={`field ${className}`}>
       <span>{label}</span>
       {children}
     </label>
@@ -81,7 +81,7 @@ export function Contact() {
 
         <div className="contact-grid">
           <Reveal as="form" className="quote-form" onSubmit={onSubmit} noValidate={false} delay={80}>
-            <div className="field-row">
+            <div className="field-row sr">
               <Field label="Your name">
                 <input name="name" type="text" autoComplete="name" placeholder="Full name" required />
               </Field>
@@ -89,7 +89,7 @@ export function Contact() {
                 <input name="company" type="text" autoComplete="organization" placeholder="Company name" />
               </Field>
             </div>
-            <div className="field-row">
+            <div className="field-row sr">
               <Field label="Phone">
                 <input name="phone" type="tel" autoComplete="tel" placeholder="Mobile number" required />
               </Field>
@@ -98,7 +98,7 @@ export function Contact() {
               </Field>
             </div>
 
-            <fieldset className="chips-group">
+            <fieldset className="chips-group sr">
               <legend>Products you need</legend>
               <div className="chips">
                 {QUOTE_ITEMS.map((q) => (
@@ -110,14 +110,14 @@ export function Contact() {
               </div>
             </fieldset>
 
-            <Field label="Anything else we should know?">
+            <Field label="Anything else we should know?" className="sr">
               <textarea name="notes" rows={4} placeholder="Quantities, label sizes, existing software" />
             </Field>
 
             <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hp" aria-hidden="true" />
 
-            <div className="form-actions">
-              <button type="submit" className="btn btn-primary btn-lg" disabled={status === 'sending'}>
+            <div className="form-actions sr">
+              <button type="submit" className="btn btn-primary btn-lg btn-send" disabled={status === 'sending'}>
                 {status === 'sending' ? 'Sending…' : 'Send enquiry'} <Icon name="arrow" size={18} />
               </button>
               {hasWhatsapp && (

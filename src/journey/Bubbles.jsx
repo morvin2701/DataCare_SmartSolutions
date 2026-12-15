@@ -10,7 +10,7 @@ export function Bubbles({ items }) {
       {items.map((x, i) => {
         const on = open === i
         return (
-          <li key={x.title} className={`bubble ${on ? 'is-open' : ''}`} style={{ '--i': i }}>
+          <li key={x.title} className={`bubble sr ${on ? "is-open" : ""}`} style={{ '--i': i }}>
             <button
               type="button"
               className="bubble-btn"

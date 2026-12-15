@@ -1,54 +1,33 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Icon } from '../components/Icons.jsx'
 import { Contact } from '../components/Contact.jsx'
 import { INDUSTRIES, PRODUCTS, STATS_BAND, STEPS, SUPPORT, TAG_GUIDE, WHY } from '../data.js'
 import { SITE } from '../config.js'
 import { useQuote } from '../quote.jsx'
-import { Scene } from './Scene.jsx'
+import { useTilt } from '../hooks.js'
+import { SceneMount } from './SceneMount.jsx'
 import { Bubbles } from './Bubbles.jsx'
 import { watchProgress } from './useJourney.js'
 import { useSmoothScroll } from './useSmoothScroll.js'
+import { journey, subscribe } from '../scene/store.js'
 
-/* Visuals inside a pinned stage follow the stage's scroll progress. Where
-   the stage is not sticky (phones), the same visual plays once, over 1.8 s,
-   when it scrolls into view. Either way --p lands on the visual. */
-function useVisualProgress(ref, onProgress) {
+const clamp01 = (v) => Math.min(1, Math.max(0, v))
+const win = (a, from, len) => clamp01((a - from) / len)
+
+/* Calls cb with the stage's animation progress (0 to 1) as the journey
+   writes it, so numbers count from the scroll position and run back on the
+   way up. */
+function useStageProgress(ref, cb) {
   useEffect(() => {
-    const el = ref.current
-    const stage = el?.closest('.stage')
-    if (!el || !stage) return
-    const apply = (p) => {
-      el.style.setProperty('--p', p.toFixed(3))
-      onProgress?.(p)
-    }
-    const ui = stage.querySelector('.stage-ui')
-    if (ui && getComputedStyle(ui).position === 'sticky') return watchProgress(stage, apply)
-    let raf = 0
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return
-        io.disconnect()
-        const t0 = performance.now()
-        const tick = (now) => {
-          const u = Math.min(1, (now - t0) / 1800)
-          apply(0.1 + 0.7 * (1 - Math.pow(1 - u, 3)))
-          if (u < 1) raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-      },
-      { threshold: 0.45 },
-    )
-    io.observe(el)
-    return () => {
-      io.disconnect()
-      cancelAnimationFrame(raf)
-    }
-  }, [ref, onProgress])
+    const stage = ref.current?.closest('.stage')
+    if (!stage) return
+    return watchProgress(stage, cb)
+  }, [ref, cb])
 }
 
 /* A heading split into words and letters so each letter can rise out of
-   its line on its own. Letters between underscores ("p_i_ece") take the
-   light italic accent. The heading keeps its plain text for readers. */
+   its line on its own. Words between underscores ("_one supplier._") take
+   the gold accent. The heading keeps its plain text for readers. */
 export function Mark({ text }) {
   const words = [[]]
   let accent = false
@@ -72,10 +51,8 @@ export function Mark({ text }) {
   ))
 }
 
-const plain = (text) => text.replace(/_/g, '')
-
 /* One screen of the journey. Pinned stages hold their copy in place while
-   the backdrop moves; flow stages are ordinary content that scrolls. */
+   the camera moves; flow stages are ordinary content that scrolls. */
 function Stage({ id, theme = 'dark', pin = false, className = '', children, ...rest }) {
   return (
     <section className={`stage ${pin ? 'stage-pin' : 'stage-flow'} stage-${id} ${className}`} id={id} data-theme={theme} {...rest}>
@@ -90,6 +67,25 @@ function Kicker({ children }) {
   return <p className="j-kicker">{children}</p>
 }
 
+/* Thin progress bar along the top and the chapter counter. */
+function Hud() {
+  const chapter = useSyncExternalStore(
+    subscribe,
+    () => journey.chapter,
+    () => 0,
+  )
+  return (
+    <>
+      <div className="jbar" aria-hidden="true">
+        <i />
+      </div>
+      <p className="jch" aria-hidden="true">
+        <b>{String(chapter + 1).padStart(2, '0')}</b> / 12
+      </p>
+    </>
+  )
+}
+
 /* ---------- 0. Intro ---------- */
 function Intro() {
   return (
@@ -99,12 +95,9 @@ function Intro() {
         <h1 id="hero-title" className="j-title" aria-label="From tray to bill, every piece counted.">
           <Mark text="From tray to bill," />
           <br />
-          <Mark text="every p_i_ece c_o_unted." />
+          <Mark text="every piece _counted._" />
         </h1>
-        <p className="j-text">
-          Journey into the DataCare way of counting a showroom: one tag on every piece, a reader over every tray, and the
-          bill filled from the tag.
-        </p>
+        <p className="j-text">One tag on every piece, a reader over every tray, and the bill filled from the tag.</p>
         <div className="j-actions">
           <a href="#contact" className="btn btn-primary btn-lg btn-glow">
             Request a quote <Icon name="arrow" size={18} />
@@ -129,7 +122,7 @@ function Tag() {
       <div className="j-copy">
         <Kicker>01 · The tag</Kicker>
         <h2 id="tag-title" className="j-title" aria-label="One tag per piece.">
-          <Mark text="One t_a_g per piece." />
+          <Mark text="One tag _per piece._" />
         </h2>
         <p className="j-text">
           A small printed loop or butterfly label carrying design, weight and purity. It costs less than a cup of chai,
@@ -150,8 +143,8 @@ function Count() {
   const ref = useRef(null)
   const numRef = useRef(null)
   const barRef = useRef(null)
-  useVisualProgress(ref, (p) => {
-    const u = Math.min(1, Math.max(0, (p - 0.1) / 0.6))
+  useStageProgress(ref, (a) => {
+    const u = win(a, 0.12, 0.66)
     if (numRef.current) numRef.current.textContent = Math.round(TRAY.total * u)
     if (barRef.current) barRef.current.style.transform = `scaleX(${u.toFixed(3)})`
     ref.current?.classList.toggle('is-done', u >= 1)
@@ -162,8 +155,8 @@ function Count() {
         <div className="j-copy">
           <Kicker>02 · The count</Kicker>
           <h2 id="count-title" className="j-title" aria-label="A full tray in seconds.">
-          <Mark text="A full tray in s_e_conds." />
-        </h2>
+            <Mark text="A full tray _in seconds._" />
+          </h2>
           <p className="j-text">
             Sweep the reader over the tray and every piece answers at once. The whole showroom is counted in minutes,
             every morning and every evening, and nobody touches a piece.
@@ -207,18 +200,29 @@ const BILL_ROWS = [
   ['Ring R-1042', '22K', '4.820 g', '₹ 42,300'],
   ['Chain C-0388', '22K', '12.410 g', '₹ 1,08,900'],
 ]
+const inr = (n) => '₹ ' + Math.round(n).toLocaleString('en-IN')
 
 function Bill() {
   const ref = useRef(null)
-  useVisualProgress(ref)
+  const pieces = useRef(null)
+  const weight = useRef(null)
+  const total = useRef(null)
+  const status = useRef(null)
+  useStageProgress(ref, (a) => {
+    const u = win(a, 0.22, 0.5)
+    if (pieces.current) pieces.current.textContent = String(Math.round(2 * u))
+    if (weight.current) weight.current.textContent = (17.23 * u).toFixed(3) + ' g'
+    if (total.current) total.current.textContent = inr(151200 * u)
+    if (status.current) status.current.textContent = a > 0.7 ? 'Removed' : 'On piece'
+  })
   return (
     <Stage id="bill" theme="light" pin aria-labelledby="bill-title">
       <div className="j-split">
         <div className="j-copy">
           <Kicker>03 · The bill</Kicker>
           <h2 id="bill-title" className="j-title" aria-label="Place it on the counter. The bill fills itself.">
-          <Mark text="Place it on the counter. The bill fills i_t_self." />
-        </h2>
+            <Mark text="Place it on the counter. _The bill fills itself._" />
+          </h2>
           <p className="j-text">
             The counter reader picks up the tag. Item, purity, weight and price land in the invoice inside{' '}
             {SITE.erpName}. Nothing is retyped and nothing is missed.
@@ -259,19 +263,21 @@ function Bill() {
             <div className="erp-foot">
               <div className="erp-kpi">
                 <span>Pieces</span>
-                <strong>2</strong>
+                <strong ref={pieces}>2</strong>
               </div>
               <div className="erp-kpi">
                 <span>Gross weight</span>
-                <strong>17.230 g</strong>
+                <strong ref={weight}>17.230 g</strong>
               </div>
               <div className="erp-kpi">
                 <span>Total</span>
-                <strong>₹ 1,51,200</strong>
+                <strong ref={total}>₹ 1,51,200</strong>
               </div>
               <div className="erp-kpi">
                 <span>Tag status</span>
-                <strong className="ok-text">Removed</strong>
+                <strong className="ok-text" ref={status}>
+                  Removed
+                </strong>
               </div>
             </div>
           </div>
@@ -289,11 +295,10 @@ const SCREENS = [
 ]
 
 function Software() {
+  const ref = useRef(null)
   const [screen, setScreen] = useState(0)
-  useEffect(() => {
-    const id = setInterval(() => setScreen((s) => (s + 1) % SCREENS.length), 2800)
-    return () => clearInterval(id)
-  }, [])
+  // The tab follows the scroll, the same way the phone in the scene does.
+  useStageProgress(ref, (a) => setScreen(Math.min(2, Math.floor(a * 3))))
   const s = SCREENS[screen]
   return (
     <Stage id="software" theme="deep" pin aria-labelledby="software-title">
@@ -301,8 +306,8 @@ function Software() {
         <div className="j-copy">
           <Kicker>04 · The software</Kicker>
           <h2 id="software-title" className="j-title" aria-label="Counted on a handheld. Synced with the ERP.">
-          <Mark text="Counted on a handheld. Synced with the E_R_P." />
-        </h2>
+            <Mark text="Counted on a handheld. _Synced with the ERP._" />
+          </h2>
           <p className="j-text">
             Our counting application runs on an Android handheld: tray counts, missing-piece analysis, find a piece
             and group audits. Every read lands in {SITE.erpName} as it happens.
@@ -314,7 +319,7 @@ function Software() {
           </ul>
         </div>
         <div className="j-visual">
-          <div className="phone">
+          <div className="phone" ref={ref}>
             <div className="phone-notch" />
             <div className="phone-screen">
               <div className="phone-head">
@@ -350,23 +355,31 @@ function Software() {
 
 /* ---------- 5. Why ---------- */
 function Why() {
+  const ref = useRef(null)
+  const nums = useRef([])
+  useStageProgress(ref, (a) => {
+    STATS_BAND.forEach((s, i) => {
+      const el = nums.current[i]
+      if (el) el.textContent = String(Math.round(s.n * win(a, 0.08 + i * 0.07, 0.4))) + s.suffix
+    })
+  })
   const badges = WHY.map((w) => w.title)
   return (
     <Stage id="why" pin aria-labelledby="why-title">
       <div className="j-copy j-copy-center">
         <Kicker>05 · Why showrooms switch</Kicker>
         <h2 id="why-title" className="j-title" aria-label="Tested on your own pieces first.">
-          <Mark text="Tested on your own pieces f_i_rst." />
+          <Mark text="Tested on _your own pieces_ first." />
         </h2>
         <p className="j-text">
           At the survey we tag a few of your rings, chains and bangles and sweep your own trays, so you see the count
           before you buy anything.
         </p>
       </div>
-      <dl className="j-stats">
+      <dl className="j-stats" ref={ref}>
         {STATS_BAND.map((s, i) => (
           <div key={s.label} style={{ '--i': i }}>
-            <dt>
+            <dt ref={(el) => (nums.current[i] = el)}>
               {s.n}
               {s.suffix}
             </dt>
@@ -399,47 +412,62 @@ function AddButton({ id }) {
   )
 }
 
+function ProductCard({ p, i }) {
+  const tilt = useTilt({ max: 5 })
+  return (
+    <li
+      ref={tilt}
+      className="pr-card sr"
+      style={{ '--i': i }}
+      onPointerEnter={() => (journey.hover = i)}
+      onPointerLeave={() => (journey.hover = -1)}
+    >
+      <figure className="pr-photo">
+        <img src={p.img} alt={p.title} loading="lazy" />
+        <figcaption>{p.tag}</figcaption>
+        <span className="pr-index" aria-hidden="true">
+          0{i + 1}
+        </span>
+      </figure>
+      <div className="pr-body">
+        <h3>{p.title}</h3>
+        <p>{p.text}</p>
+        <ul className="pr-facts">
+          {p.facts.map((f) => (
+            <li key={f}>
+              <Icon name="check" size={14} strokeWidth={2.6} /> {f}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="pr-foot">
+        <span>Price on request</span>
+        <AddButton id={p.id} />
+      </div>
+    </li>
+  )
+}
+
 function Products() {
   return (
     <Stage id="products" theme="deep" aria-labelledby="products-title">
-      <div className="j-copy j-copy-center">
-        <Kicker>06 · What we supply</Kicker>
-        <h2 id="products-title" className="j-title j-title-sm" aria-label="Everything from one supplier.">
-          <Mark text="Everything from one s_u_pplier." />
-        </h2>
-        <p className="j-text">
-          Tags, the printer that encodes them, the reader that counts them, and the application that ties it to the
-          ERP. Pick what you need and send one enquiry.
-        </p>
+      <div className="frost">
+        <div className="j-copy j-copy-center">
+          <Kicker>06 · What we supply</Kicker>
+          <h2 id="products-title" className="j-title j-title-sm" aria-label="Everything from one supplier.">
+            <Mark text="Everything from _one supplier._" />
+          </h2>
+          <p className="j-text">
+            Tags, the printer that encodes them, the reader that counts them, and the application that ties it to the
+            ERP. Pick what you need and send one enquiry.
+          </p>
+        </div>
+        <ul className="pr-grid">
+          {PRODUCTS.map((p, i) => (
+            <ProductCard key={p.id} p={p} i={i} />
+          ))}
+        </ul>
       </div>
-      <ul className="pr-grid">
-        {PRODUCTS.map((p, i) => (
-          <li key={p.id} className="pr-card" style={{ '--i': i }}>
-            <figure className="pr-photo">
-              <img src={p.img} alt={p.title} loading="lazy" />
-              <figcaption>{p.tag}</figcaption>
-              <span className="pr-index" aria-hidden="true">
-                0{i + 1}
-              </span>
-            </figure>
-            <div className="pr-body">
-              <h3>{p.title}</h3>
-              <p>{p.text}</p>
-              <ul className="pr-facts">
-                {p.facts.map((f) => (
-                  <li key={f}>
-                    <Icon name="check" size={14} strokeWidth={2.6} /> {f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="pr-foot">
-              <span>Price on request</span>
-              <AddButton id={p.id} />
-            </div>
-          </li>
-        ))}
-      </ul>
     </Stage>
   )
 }
@@ -448,45 +476,61 @@ function Products() {
 function Solutions() {
   return (
     <Stage id="solutions" aria-labelledby="solutions-title">
-      <div className="j-copy j-copy-center">
-        <Kicker>07 · Jewellery use cases</Kicker>
-        <h2 id="solutions-title" className="j-title j-title-sm" aria-label="Six jobs, one system.">
-          <Mark text="Six jobs, one s_y_stem." />
-        </h2>
-        <p className="j-text">Open a bubble to see where each one is used on your floor.</p>
+      <div className="frost">
+        <div className="j-copy j-copy-center">
+          <Kicker>07 · Jewellery use cases</Kicker>
+          <h2 id="solutions-title" className="j-title j-title-sm" aria-label="Six jobs, one system.">
+            <Mark text="Six jobs, _one system._" />
+          </h2>
+          <p className="j-text">Open a bubble to see where each one is used on your floor.</p>
+        </div>
+        <Bubbles items={INDUSTRIES} />
       </div>
-      <Bubbles items={INDUSTRIES} />
     </Stage>
   )
 }
 
 /* ---------- 8. Tag guide ---------- */
+/* Read range as a share of the longest (5 m), for the bar in each row. */
+const reach = (range) => {
+  const m = range.match(/(\d+(?:\.\d+)?)\s*m\s*$/)
+  if (/cm/.test(range)) return 0.06
+  return m ? Math.min(1, parseFloat(m[1]) / 5) : 0.3
+}
+
 function TagGuide() {
   return (
     <Stage id="tags" theme="light" aria-labelledby="tags-title">
-      <div className="j-copy j-copy-center">
-        <Kicker>08 · Tag guide</Kicker>
-        <h2 id="tags-title" className="j-title j-title-sm" aria-label="Which tag for which piece.">
-          <Mark text="Which tag for which p_i_ece." />
-        </h2>
-        <p className="j-text">Six label types cover a jewellery showroom. We confirm the mix at the survey.</p>
-      </div>
-      <ul className="tg-list">
-        {TAG_GUIDE.map((t, i) => (
-          <li key={t.kind} className="tg-row" style={{ '--i': i }}>
-            <img src={t.img} alt="" loading="lazy" />
-            <div className="tg-name">
-              <h3>{t.name}</h3>
-              <span>
-                {t.family} · {t.band}
+      <div className="frost frost-light">
+        <div className="j-copy j-copy-center">
+          <Kicker>08 · Tag guide</Kicker>
+          <h2 id="tags-title" className="j-title j-title-sm" aria-label="Which tag for which piece.">
+            <Mark text="Which tag for _which piece._" />
+          </h2>
+          <p className="j-text">Six label types cover a jewellery showroom. We confirm the mix at the survey.</p>
+        </div>
+        <ul className="tg-list">
+          {TAG_GUIDE.map((t, i) => (
+            <li key={t.kind} className="tg-row sr" style={{ '--i': i, '--v': reach(t.range) }}>
+              <img src={t.img} alt="" loading="lazy" />
+              <div className="tg-name">
+                <h3>{t.name}</h3>
+                <span>
+                  {t.family} · {t.band}
+                </span>
+              </div>
+              <p className="tg-best">{t.best.join(' · ')}</p>
+              <p className="tg-note">{t.note}</p>
+              <span className="tg-range">
+                {t.range}
+                <i className="tg-bar">
+                  <b />
+                </i>
               </span>
-            </div>
-            <p className="tg-best">{t.best.join(' · ')}</p>
-            <p className="tg-note">{t.note}</p>
-            <span className="tg-range">{t.range}</span>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </Stage>
   )
 }
@@ -495,24 +539,26 @@ function TagGuide() {
 function Process() {
   return (
     <Stage id="process" theme="light" aria-labelledby="process-title">
-      <div className="j-copy j-copy-center">
-        <Kicker>09 · How a project runs</Kicker>
-        <h2 id="process-title" className="j-title j-title-sm" aria-label="Survey to go‑live in four steps.">
-          <Mark text="Survey to go‑live in four s_t_eps." />
-        </h2>
+      <div className="frost frost-light">
+        <div className="j-copy j-copy-center">
+          <Kicker>09 · How a project runs</Kicker>
+          <h2 id="process-title" className="j-title j-title-sm" aria-label="Survey to go‑live in four steps.">
+            <Mark text="Survey to go‑live in _four steps._" />
+          </h2>
+        </div>
+        <ol className="steps-j">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className="sr" style={{ '--i': i }}>
+              <span className="step-n">0{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <span className="step-out">
+                <Icon name="check" size={14} strokeWidth={3} /> {s.out}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="steps-j">
-        {STEPS.map((s, i) => (
-          <li key={s.title} style={{ '--i': i }}>
-            <span className="step-n">0{i + 1}</span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <span className="step-out">
-              <Icon name="check" size={14} strokeWidth={3} /> {s.out}
-            </span>
-          </li>
-        ))}
-      </ol>
     </Stage>
   )
 }
@@ -521,34 +567,36 @@ function Process() {
 function About() {
   return (
     <Stage id="about" aria-labelledby="about-title">
-      <div className="j-split j-split-top">
-        <div className="j-copy">
-          <Kicker>10 · About {SITE.name}</Kicker>
-          <h2 id="about-title" className="j-title" aria-label="A better count starts here.">
-          <Mark text="A better c_o_unt starts here." />
-        </h2>
-          <p className="j-text">
-            We are based in Ahmedabad, Gujarat. We supply jewellery RFID tags, label printers and readers, and we
-            design and install the complete counting and billing system around them, with our own mobile application
-            and integration into the {SITE.erpName} jewellery ERP.
-          </p>
-          <a href="#contact" className="btn btn-primary btn-lg btn-glow">
-            Book a showroom survey <Icon name="arrow" size={18} />
-          </a>
+      <div className="frost">
+        <div className="j-split j-split-top">
+          <div className="j-copy">
+            <Kicker>10 · About {SITE.name}</Kicker>
+            <h2 id="about-title" className="j-title" aria-label="RFID for the jewellery trade, from one supplier.">
+              <Mark text="RFID for the jewellery trade, _from one supplier._" />
+            </h2>
+            <p className="j-text">
+              We are based in Ahmedabad, Gujarat. We supply jewellery RFID tags, label printers and readers, and we
+              design and install the complete counting and billing system around them, with our own mobile application
+              and integration into the {SITE.erpName} jewellery ERP.
+            </p>
+            <a href="#contact" className="btn btn-primary btn-lg btn-glow">
+              Book a showroom survey <Icon name="arrow" size={18} />
+            </a>
+          </div>
+          <ul className="sup-list" id="support" aria-label="Service and support">
+            {SUPPORT.map((s, i) => (
+              <li key={s.title} className="sr" style={{ '--i': i }}>
+                <span className="sup-icon">
+                  <Icon name={s.icon} size={20} strokeWidth={1.6} />
+                </span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="sup-list" id="support" aria-label="Service and support">
-          {SUPPORT.map((s, i) => (
-            <li key={s.title} style={{ '--i': i }}>
-              <span className="sup-icon">
-                <Icon name={s.icon} size={20} strokeWidth={1.6} />
-              </span>
-              <div>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
       </div>
     </Stage>
   )
@@ -559,7 +607,11 @@ function Enquiry() {
   return (
     <section className="stage stage-flow stage-enquiry" id="enquiry" data-theme="deep">
       <div className="stage-ui">
-        <Contact />
+        <div className="container">
+          <div className="frost">
+            <Contact />
+          </div>
+        </div>
       </div>
     </section>
   )
@@ -569,7 +621,8 @@ export function Journey() {
   useSmoothScroll()
   return (
     <>
-      <Scene />
+      <SceneMount />
+      <Hud />
       <main className="journey">
         <Intro />
         <Tag />
