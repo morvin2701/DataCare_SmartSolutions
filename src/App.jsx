@@ -1,15 +1,10 @@
 import { Preloader } from './components/Preloader.jsx'
 import { Header } from './components/Header.jsx'
-import { Hero } from './components/Hero.jsx'
-import { About, Process, Products, Software, Solutions } from './components/Sections.jsx'
-import { StatsBand, Support, TagGuide, Why } from './components/More.jsx'
-import { Ribbon } from './components/Ribbon.jsx'
-import { Contact } from './components/Contact.jsx'
+import { Journey } from './journey/Journey.jsx'
 import { Footer } from './components/Footer.jsx'
 import { Toast } from './components/Toast.jsx'
 import { QuoteProvider } from './quote.jsx'
-import { useScrollProgress } from './hooks.js'
-import { useMotionLayer } from './motion.js'
+import { useButtonFx } from './motion.js'
 import { SITE } from './config.js'
 
 /* Structured data for Google: the business and its site. */
@@ -59,8 +54,7 @@ const structuredData = {
 }
 
 export default function App() {
-  useScrollProgress()
-  useMotionLayer()
+  useButtonFx()
   return (
     <QuoteProvider>
       <Preloader />
@@ -68,20 +62,7 @@ export default function App() {
         Skip to content
       </a>
       <Header />
-      <main>
-        <Hero />
-        <Ribbon />
-        <Products />
-        <StatsBand />
-        <Software />
-        <Solutions />
-        <Why />
-        <TagGuide />
-        <Process />
-        <Support />
-        <About />
-        <Contact />
-      </main>
+      <Journey />
       <Footer />
       <Toast />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />

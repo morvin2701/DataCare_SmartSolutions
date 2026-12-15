@@ -6,39 +6,11 @@ import { prefersReducedMotion } from './hooks.js'
    2. Buttons lean toward the cursor, fill from the point it came in, and burst
       into sparks when clicked.
    Headings and cards animate through CSS (see .w, .reveal). */
-export function useMotionLayer() {
+export function useButtonFx() {
   useEffect(() => {
     if (prefersReducedMotion()) return
-    const cleanups = [sectionCurtains(), buttonFx()]
-    return () => cleanups.forEach((fn) => fn())
+    return buttonFx()
   }, [])
-}
-
-function sectionCurtains() {
-  const sections = [...document.querySelectorAll('main > section:not(.hero)')]
-  let raf = 0
-  const update = () => {
-    raf = 0
-    const vh = window.innerHeight
-    sections.forEach((s) => {
-      const top = s.getBoundingClientRect().top
-      // 0 while the section is below the fold, 1 once its top has risen 55% of the way up.
-      const p = Math.min(1, Math.max(0, (vh - top) / (vh * 0.55)))
-      s.style.setProperty('--cp', p.toFixed(3))
-    })
-  }
-  const onScroll = () => {
-    if (!raf) raf = requestAnimationFrame(update)
-  }
-  update()
-  window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll)
-  return () => {
-    window.removeEventListener('scroll', onScroll)
-    window.removeEventListener('resize', onScroll)
-    cancelAnimationFrame(raf)
-    sections.forEach((s) => s.style.removeProperty('--cp'))
-  }
 }
 
 function buttonFx() {

@@ -5,20 +5,11 @@ import { SITE } from './config.js'
 
 export const NAV = [
   { id: 'products', label: 'Products' },
-  { id: 'software', label: 'Software' },
   { id: 'solutions', label: 'Use cases' },
+  { id: 'software', label: 'Software' },
   { id: 'tags', label: 'Tag guide' },
-  { id: 'support', label: 'Support' },
+  { id: 'process', label: 'Process' },
   { id: 'about', label: 'About' },
-]
-
-/* The ribbon that runs along the bottom of the page: label, then value. */
-export const RIBBON = [
-  ['Tags', 'Loop and butterfly labels printed with design, weight and purity'],
-  ['Counting', 'A full tray in seconds, the whole showroom in minutes'],
-  ['Software', `Counting application synced live with ${SITE.erpName} ERP`],
-  ['Billing', 'Place the piece on the counter and the bill fills itself'],
-  ['Support', 'Installed, trained and maintained from Ahmedabad'],
 ]
 
 /* Everything a visitor can add to their enquiry. */

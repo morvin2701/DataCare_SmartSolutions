@@ -1,28 +1,27 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon, Logo } from './Icons.jsx'
 import { NAV } from '../data.js'
-import { SITE, hasPhone, hasWhatsapp, whatsappLink } from '../config.js'
+import { SITE } from '../config.js'
 import { useQuote } from '../quote.jsx'
 
+/* A quiet bar over the journey: links left, logo centre, quote right. It
+   takes its colours from html[data-theme], which the journey sets per stage,
+   and slides away while the visitor scrolls down. */
 export function Header() {
-  const [compact, setCompact] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState('')
-  const [pill, setPill] = useState(null)
-  const navRef = useRef(null)
-  const linksRef = useRef(null)
   const { items } = useQuote()
 
-  // Compact once scrolled; hide while scrolling down, return on the way up.
   useEffect(() => {
     let last = window.scrollY
     let raf = 0
     const update = () => {
       raf = 0
       const y = window.scrollY
-      setCompact(y > 40)
-      setHidden(y > last && y > 220)
+      setScrolled(y > 24)
+      setHidden(y > last && y > 300)
       last = y
     }
     const onScroll = () => {
@@ -36,42 +35,16 @@ export function Header() {
     }
   }, [])
 
-  // Highlight the menu item for the section in view.
   useEffect(() => {
     const sections = NAV.map((n) => document.getElementById(n.id)).filter(Boolean)
     if (!sections.length || typeof IntersectionObserver === 'undefined') return
     const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => e.isIntersecting && setActive(e.target.id))
-      },
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-40% 0px -55% 0px' },
     )
     sections.forEach((s) => io.observe(s))
-    const top = document.getElementById('top')
-    let topIo
-    if (top) {
-      topIo = new IntersectionObserver(([e]) => e.isIntersecting && setActive(''), { rootMargin: '-30% 0px -60% 0px' })
-      topIo.observe(top)
-    }
-    return () => {
-      io.disconnect()
-      topIo?.disconnect()
-    }
+    return () => io.disconnect()
   }, [])
-
-  // The solid pill slides under the active link.
-  useEffect(() => {
-    const links = linksRef.current
-    if (!links) return
-    const place = () => {
-      const a = links.querySelector('a.is-active')
-      if (!a) return setPill(null)
-      setPill({ x: a.offsetLeft, w: a.offsetWidth })
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
-  }, [active])
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
@@ -82,48 +55,26 @@ export function Header() {
   }, [open])
 
   const close = () => setOpen(false)
-
-  // A soft spotlight follows the cursor inside the bar.
-  const onMove = (e) => {
-    const el = navRef.current
-    if (!el) return
-    const b = el.getBoundingClientRect()
-    el.style.setProperty('--x', `${e.clientX - b.left}px`)
-    el.style.setProperty('--y', `${e.clientY - b.top}px`)
-  }
+  const left = NAV.slice(0, 3)
 
   return (
     <>
-      <header
-        className={`nav ${compact ? 'is-compact' : ''} ${hidden && !open ? 'is-hidden' : ''} ${open ? 'is-open' : ''}`}
-        ref={navRef}
-        onPointerMove={onMove}
-      >
-        <div className="nav-inner">
-          <a href="#top" className="nav-logo" aria-label="DataCare Smart Solutions, home" onClick={close}>
-            <Logo />
-          </a>
-
-          <nav className="nav-links" aria-label="Main" ref={linksRef}>
-            <span
-              className={`nav-pill ${pill ? 'is-on' : ''}`}
-              style={pill ? { transform: `translateX(${pill.x}px)`, width: pill.w } : undefined}
-              aria-hidden="true"
-            />
-            {NAV.map((n) => (
+      <header className={`hdr ${scrolled ? 'is-scrolled' : ''} ${hidden && !open ? 'is-hidden' : ''} ${open ? 'is-open' : ''}`}>
+        <div className="container hdr-inner">
+          <nav className="hdr-links" aria-label="Main">
+            {left.map((n) => (
               <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'is-active' : ''}>
                 {n.label}
               </a>
             ))}
           </nav>
-
-          <div className="nav-actions">
-            <a href="#contact" className="btn btn-primary nav-cta">
+          <a href="#top" className="nav-logo" aria-label={`${SITE.name}, home`} onClick={close}>
+            <Logo />
+          </a>
+          <div className="hdr-actions">
+            <a href="#contact" className="btn btn-primary btn-small hdr-cta">
               Get a quote
               {items.length > 0 && <span className="badge">{items.length}</span>}
-              <span className="nav-cta-arrow">
-                <Icon name="arrow" size={14} strokeWidth={2.4} />
-              </span>
             </a>
             <button
               type="button"
@@ -137,11 +88,10 @@ export function Header() {
             </button>
           </div>
         </div>
-        <span className="nav-progress" aria-hidden="true" />
       </header>
 
       <div id="mobile-menu" className={`mobile-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
-        <nav className="container" aria-label="Mobile">
+        <nav className="container" aria-label="All sections">
           {NAV.map((n, i) => (
             <a key={n.id} href={`#${n.id}`} onClick={close} style={{ '--i': i }}>
               {n.label}
@@ -157,30 +107,6 @@ export function Header() {
             </a>
           </div>
         </nav>
-      </div>
-
-      <div className="mobile-bar">
-        {hasPhone ? (
-          <a href={`tel:${SITE.phone}`} className="btn btn-outline">
-            <Icon name="phone" size={18} /> Call
-          </a>
-        ) : (
-          <a href={`mailto:${SITE.email}`} className="btn btn-outline">
-            <Icon name="mail" size={18} /> Email
-          </a>
-        )}
-        {hasWhatsapp ? (
-          <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn btn-outline">
-            <Icon name="chat" size={18} /> WhatsApp
-          </a>
-        ) : (
-          <a href="#products" className="btn btn-outline">
-            <Icon name="search" size={18} /> Products
-          </a>
-        )}
-        <a href="#contact" className="btn btn-primary">
-          Get a quote{items.length > 0 && <span className="badge">{items.length}</span>}
-        </a>
       </div>
     </>
   )

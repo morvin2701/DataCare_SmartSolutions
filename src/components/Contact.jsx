@@ -72,6 +72,7 @@ export function Contact() {
     <section className="section section-contact" id="contact" aria-labelledby="contact-title">
       <div className="container">
         <SectionHead
+          light
           id="contact-title"
           eyebrow="Request a quote"
           title="Tell us about your showroom"
