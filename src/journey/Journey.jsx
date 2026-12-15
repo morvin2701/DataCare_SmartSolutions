@@ -7,6 +7,7 @@ import { useQuote } from '../quote.jsx'
 import { Scene } from './Scene.jsx'
 import { Bubbles } from './Bubbles.jsx'
 import { watchProgress } from './useJourney.js'
+import { useSmoothScroll } from './useSmoothScroll.js'
 
 /* Visuals inside a pinned stage follow the stage's scroll progress. Where
    the stage is not sticky (phones), the same visual plays once, over 1.8 s,
@@ -45,10 +46,33 @@ function useVisualProgress(ref, onProgress) {
   }, [ref, onProgress])
 }
 
-/* Letters wrapped in underscores take the light italic accent: "p_i_ece". */
+/* A heading split into words and letters so each letter can rise out of
+   its line on its own. Letters between underscores ("p_i_ece") take the
+   light italic accent. The heading keeps its plain text for readers. */
 export function Mark({ text }) {
-  return text.split(/_([^_]+)_/).map((part, i) => (i % 2 ? <em className="lt" key={i}>{part}</em> : part))
+  const words = [[]]
+  let accent = false
+  for (const c of text) {
+    if (c === '_') accent = !accent
+    else if (c === ' ') words.push([])
+    else words[words.length - 1].push({ c, accent })
+  }
+  let i = 0
+  return words.map((w, wi) => (
+    <span key={wi}>
+      <span className="wd">
+        {w.map((ch, ci) => (
+          <span key={ci} className={`ch ${ch.accent ? 'lt' : ''}`} style={{ '--i': i++ }}>
+            {ch.c}
+          </span>
+        ))}
+      </span>
+      {wi < words.length - 1 ? ' ' : ''}
+    </span>
+  ))
 }
+
+const plain = (text) => text.replace(/_/g, '')
 
 /* One screen of the journey. Pinned stages hold their copy in place while
    the backdrop moves; flow stages are ordinary content that scrolls. */
@@ -72,16 +96,16 @@ function Intro() {
     <Stage id="top" pin aria-labelledby="hero-title">
       <div className="j-copy j-copy-center">
         <Kicker>RFID for jewellery · Ahmedabad, Gujarat</Kicker>
-        <h1 id="hero-title" className="j-title j-in" style={{ '--d': '0ms' }}>
+        <h1 id="hero-title" className="j-title" aria-label="From tray to bill, every piece counted.">
           <Mark text="From tray to bill," />
           <br />
           <Mark text="every p_i_ece c_o_unted." />
         </h1>
-        <p className="j-text j-in" style={{ '--d': '160ms' }}>
+        <p className="j-text">
           Journey into the DataCare way of counting a showroom: one tag on every piece, a reader over every tray, and the
           bill filled from the tag.
         </p>
-        <div className="j-actions j-in" style={{ '--d': '300ms' }}>
+        <div className="j-actions">
           <a href="#contact" className="btn btn-primary btn-lg btn-glow">
             Request a quote <Icon name="arrow" size={18} />
           </a>
@@ -90,7 +114,7 @@ function Intro() {
           </a>
         </div>
       </div>
-      <p className="j-cue j-in" style={{ '--d': '700ms' }} aria-hidden="true">
+      <p className="j-cue" aria-hidden="true">
         scroll to begin
         <i />
       </p>
@@ -104,7 +128,7 @@ function Tag() {
     <Stage id="tag" pin aria-labelledby="tag-title">
       <div className="j-copy">
         <Kicker>01 · The tag</Kicker>
-        <h2 id="tag-title" className="j-title">
+        <h2 id="tag-title" className="j-title" aria-label="One tag per piece.">
           <Mark text="One t_a_g per piece." />
         </h2>
         <p className="j-text">
@@ -137,9 +161,9 @@ function Count() {
       <div className="j-split">
         <div className="j-copy">
           <Kicker>02 · The count</Kicker>
-          <h2 id="count-title" className="j-title">
-            <Mark text="A full tray in s_e_conds." />
-          </h2>
+          <h2 id="count-title" className="j-title" aria-label="A full tray in seconds.">
+          <Mark text="A full tray in s_e_conds." />
+        </h2>
           <p className="j-text">
             Sweep the reader over the tray and every piece answers at once. The whole showroom is counted in minutes,
             every morning and every evening, and nobody touches a piece.
@@ -192,9 +216,9 @@ function Bill() {
       <div className="j-split">
         <div className="j-copy">
           <Kicker>03 · The bill</Kicker>
-          <h2 id="bill-title" className="j-title">
-            <Mark text="Place it on the counter. The bill fills i_t_self." />
-          </h2>
+          <h2 id="bill-title" className="j-title" aria-label="Place it on the counter. The bill fills itself.">
+          <Mark text="Place it on the counter. The bill fills i_t_self." />
+        </h2>
           <p className="j-text">
             The counter reader picks up the tag. Item, purity, weight and price land in the invoice inside{' '}
             {SITE.erpName}. Nothing is retyped and nothing is missed.
@@ -276,9 +300,9 @@ function Software() {
       <div className="j-split j-split-rev">
         <div className="j-copy">
           <Kicker>04 · The software</Kicker>
-          <h2 id="software-title" className="j-title">
-            <Mark text="Counted on a handheld. Synced with the E_R_P." />
-          </h2>
+          <h2 id="software-title" className="j-title" aria-label="Counted on a handheld. Synced with the ERP.">
+          <Mark text="Counted on a handheld. Synced with the E_R_P." />
+        </h2>
           <p className="j-text">
             Our counting application runs on an Android handheld: tray counts, missing-piece analysis, find a piece
             and group audits. Every read lands in {SITE.erpName} as it happens.
@@ -331,7 +355,7 @@ function Why() {
     <Stage id="why" pin aria-labelledby="why-title">
       <div className="j-copy j-copy-center">
         <Kicker>05 · Why showrooms switch</Kicker>
-        <h2 id="why-title" className="j-title">
+        <h2 id="why-title" className="j-title" aria-label="Tested on your own pieces first.">
           <Mark text="Tested on your own pieces f_i_rst." />
         </h2>
         <p className="j-text">
@@ -340,8 +364,8 @@ function Why() {
         </p>
       </div>
       <dl className="j-stats">
-        {STATS_BAND.map((s) => (
-          <div key={s.label}>
+        {STATS_BAND.map((s, i) => (
+          <div key={s.label} style={{ '--i': i }}>
             <dt>
               {s.n}
               {s.suffix}
@@ -380,7 +404,7 @@ function Products() {
     <Stage id="products" theme="deep" aria-labelledby="products-title">
       <div className="j-copy j-copy-center">
         <Kicker>06 · What we supply</Kicker>
-        <h2 id="products-title" className="j-title j-title-sm">
+        <h2 id="products-title" className="j-title j-title-sm" aria-label="Everything from one supplier.">
           <Mark text="Everything from one s_u_pplier." />
         </h2>
         <p className="j-text">
@@ -426,7 +450,7 @@ function Solutions() {
     <Stage id="solutions" aria-labelledby="solutions-title">
       <div className="j-copy j-copy-center">
         <Kicker>07 · Jewellery use cases</Kicker>
-        <h2 id="solutions-title" className="j-title j-title-sm">
+        <h2 id="solutions-title" className="j-title j-title-sm" aria-label="Six jobs, one system.">
           <Mark text="Six jobs, one s_y_stem." />
         </h2>
         <p className="j-text">Open a bubble to see where each one is used on your floor.</p>
@@ -442,7 +466,7 @@ function TagGuide() {
     <Stage id="tags" theme="light" aria-labelledby="tags-title">
       <div className="j-copy j-copy-center">
         <Kicker>08 · Tag guide</Kicker>
-        <h2 id="tags-title" className="j-title j-title-sm">
+        <h2 id="tags-title" className="j-title j-title-sm" aria-label="Which tag for which piece.">
           <Mark text="Which tag for which p_i_ece." />
         </h2>
         <p className="j-text">Six label types cover a jewellery showroom. We confirm the mix at the survey.</p>
@@ -473,7 +497,7 @@ function Process() {
     <Stage id="process" theme="light" aria-labelledby="process-title">
       <div className="j-copy j-copy-center">
         <Kicker>09 · How a project runs</Kicker>
-        <h2 id="process-title" className="j-title j-title-sm">
+        <h2 id="process-title" className="j-title j-title-sm" aria-label="Survey to go‑live in four steps.">
           <Mark text="Survey to go‑live in four s_t_eps." />
         </h2>
       </div>
@@ -500,9 +524,9 @@ function About() {
       <div className="j-split j-split-top">
         <div className="j-copy">
           <Kicker>10 · About {SITE.name}</Kicker>
-          <h2 id="about-title" className="j-title">
-            <Mark text="A better c_o_unt starts here." />
-          </h2>
+          <h2 id="about-title" className="j-title" aria-label="A better count starts here.">
+          <Mark text="A better c_o_unt starts here." />
+        </h2>
           <p className="j-text">
             We are based in Ahmedabad, Gujarat. We supply jewellery RFID tags, label printers and readers, and we
             design and install the complete counting and billing system around them, with our own mobile application
@@ -513,8 +537,8 @@ function About() {
           </a>
         </div>
         <ul className="sup-list" id="support" aria-label="Service and support">
-          {SUPPORT.map((s) => (
-            <li key={s.title}>
+          {SUPPORT.map((s, i) => (
+            <li key={s.title} style={{ '--i': i }}>
               <span className="sup-icon">
                 <Icon name={s.icon} size={20} strokeWidth={1.6} />
               </span>
@@ -542,6 +566,7 @@ function Enquiry() {
 }
 
 export function Journey() {
+  useSmoothScroll()
   return (
     <>
       <Scene />

@@ -1789,7 +1789,109 @@ body {
 
 .stage-ui > .container {
   opacity: var(--vis);
-  transform: translateY(calc((1 - var(--vis)) * 56px));
+}
+
+html.has-lenis {
+  scroll-behavior: auto;
+}
+
+/* ---------- Entrances: letters rise out of their line, then the rest ---------- */
+
+.wd {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.06em 0.12em;
+  margin: 0 -0.06em -0.12em;
+  white-space: nowrap;
+}
+
+.ch {
+  display: inline-block;
+  transform: translateY(112%);
+  transition: transform 1s var(--ease) calc(var(--i, 0) * 22ms);
+}
+
+.stage.is-in .ch {
+  transform: none;
+}
+
+.j-kicker,
+.j-text,
+.j-actions,
+.j-link,
+.j-points,
+.j-cue,
+.j-stats > div,
+.pr-card,
+.bubble,
+.tg-row,
+.steps-j li,
+.sup-list li {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease) var(--d, 0ms),
+    transform 0.9s var(--ease) var(--d, 0ms);
+}
+
+.stage.is-in .j-kicker,
+.stage.is-in .j-text,
+.stage.is-in .j-actions,
+.stage.is-in .j-link,
+.stage.is-in .j-points,
+.stage.is-in .j-cue,
+.stage.is-in .j-stats > div,
+.stage.is-in .pr-card,
+.stage.is-in .bubble,
+.stage.is-in .tg-row,
+.stage.is-in .steps-j li,
+.stage.is-in .sup-list li {
+  opacity: 1;
+  transform: none;
+}
+
+.j-text {
+  --d: 420ms;
+}
+
+.j-actions,
+.j-link,
+.j-points {
+  --d: 560ms;
+}
+
+.j-cue {
+  --d: 1100ms;
+}
+
+.j-stats > div,
+.pr-card,
+.bubble,
+.tg-row,
+.steps-j li,
+.sup-list li {
+  --d: calc(200ms + var(--i, 0) * 90ms);
+}
+
+/* While the preloader is up the opening stage waits at its start. */
+html.is-loading .stage-top .ch {
+  transition: none;
+  transform: translateY(112%);
+}
+
+html.is-loading .stage-top .j-kicker,
+html.is-loading .stage-top .j-text,
+html.is-loading .stage-top .j-actions,
+html.is-loading .stage-top .j-cue {
+  transition: none;
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Pinned copy drifts a little slower than the page. */
+.stage-pin .j-copy {
+  transform: translateY(calc((0.5 - var(--p)) * 70px));
 }
 
 .stage-pin .stage-ui > .container {
@@ -1949,26 +2051,6 @@ body {
   max-width: 16ch;
 }
 
-.j-in {
-  opacity: 0;
-  animation: j-rise 1s var(--ease) var(--d, 0ms) forwards;
-}
-
-html.is-loading .j-in {
-  animation-play-state: paused;
-}
-
-@keyframes j-rise {
-  from {
-    opacity: 0;
-    transform: translateY(28px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 .j-cue {
   position: absolute;
   left: 50%;
@@ -2047,7 +2129,7 @@ html.is-loading .j-in {
   display: flex;
   justify-content: center;
   opacity: var(--vis);
-  transform: translateY(calc((1 - var(--vis)) * 70px)) rotate(calc((1 - var(--vis)) * -2deg));
+  transform: translateY(calc((1 - var(--vis)) * 70px + (0.5 - var(--p)) * 110px)) rotate(calc((1 - var(--vis)) * -2deg));
 }
 
 /* Count meter */
@@ -2278,7 +2360,7 @@ html.is-loading .j-in {
   transition: transform 0.5s var(--ease), border-color 0.3s, background 0.3s;
 }
 
-.pr-card:hover {
+.stage.is-in .pr-card:hover {
   transform: translateY(-6px);
   border-color: rgba(255, 255, 255, 0.3);
   background: rgba(255, 255, 255, 0.09);
@@ -2964,7 +3046,8 @@ html[data-theme='light'] .hdr .logo-name span {
   .j-cue {
     bottom: 1.25rem;
   }
-  .j-visual {
+  .j-visual,
+  .stage-pin .j-copy {
     transform: none;
   }
   .meter-num strong {
@@ -3012,13 +3095,24 @@ html[data-theme='light'] .hdr .logo-name span {
 
 @media (prefers-reduced-motion: reduce) {
   .stage-ui > .container,
-  .j-visual {
+  .j-visual,
+  .stage-pin .j-copy,
+  .ch,
+  .j-kicker,
+  .j-text,
+  .j-actions,
+  .j-link,
+  .j-points,
+  .j-cue,
+  .j-stats > div,
+  .pr-card,
+  .bubble,
+  .tg-row,
+  .steps-j li,
+  .sup-list li {
     opacity: 1;
     transform: none;
-  }
-  .j-in {
-    opacity: 1;
-    animation: none;
+    transition: none;
   }
   .meter-list li,
   .bill-row {
@@ -3032,4 +3126,20 @@ html[data-theme='light'] .hdr .logo-name span {
   .sc-layer img {
     transform: none !important;
   }
+}
+
+/* Cards: the entrance transition wins over the hover one; hover stays instant. */
+.pr-card,
+.bubble {
+  transition:
+    opacity 0.9s var(--ease) var(--d, 0ms),
+    transform 0.9s var(--ease) var(--d, 0ms),
+    border-color 0.3s,
+    background 0.3s;
+}
+
+.stage.is-in .pr-card:hover,
+.stage.is-in .bubble:hover {
+  transition-delay: 0ms;
+  transition-duration: 0.5s;
 }

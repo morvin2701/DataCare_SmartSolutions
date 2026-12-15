@@ -48,6 +48,8 @@ export function Header() {
 
   useEffect(() => {
     document.body.classList.toggle('menu-open', open)
+    if (open) window.__lenis?.stop()
+    else window.__lenis?.start()
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && setOpen(false)
     window.addEventListener('keydown', onKey)

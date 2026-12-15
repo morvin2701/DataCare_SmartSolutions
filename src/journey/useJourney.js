@@ -52,6 +52,9 @@ export function useJourney(onFrame) {
         if (still) vis = 1
         s.style.setProperty('--vis', vis.toFixed(3))
         s.style.setProperty('--p', p.toFixed(3))
+        const inNow = s.classList.contains('is-in')
+        if (!inNow && vis > 0.3) s.classList.add('is-in')
+        else if (inNow && pinned[i] && vis < 0.06) s.classList.remove('is-in')
         if (top <= vh * 0.5) cur = i
       })
       target = cur + clamp((y + vh * 0.5 - tops[cur]) / Math.max(1, heights[cur]))
